@@ -1,0 +1,1883 @@
+{
+  "activeProfileId": "laure",
+  "profiles": [
+    {
+      "id": "laure",
+      "name": "Laure (Moi)",
+      "avatar": "👩‍🍳",
+      "color": "#C85A32",
+      "savedIds": [
+        "trianon-pdf",
+        "gateau-choco-laure",
+        "mini-canneles",
+        "meringues",
+        "42-mini-brownies",
+        "beignets-crevettes",
+        "biscuit-noel",
+        "crumble",
+        "financier",
+        "chocolat-croquant",
+        "carres-caramel-choco",
+        "soupe-oups",
+        "succes-praline",
+        "tarte-amandine",
+        "tiramisu",
+        "truffes-chocolat",
+        "dauphinois-confit-canard"
+      ]
+    },
+    {
+      "id": "millemont",
+      "name": "Millemont",
+      "avatar": "🏡",
+      "color": "#4A7C59",
+      "savedIds": [
+        "soupe-oups",
+        "tarte-amandine",
+        "mini-canneles",
+        "beignets-crevettes",
+        "trianon-pdf",
+        "rec-1796470790771"
+      ]
+    },
+    {
+      "id": "aj",
+      "name": "A&J",
+      "avatar": "✨",
+      "color": "#3D6B99",
+      "savedIds": [
+        "42-mini-brownies",
+        "chocolat-croquant",
+        "tiramisu",
+        "carres-caramel-choco"
+      ]
+    },
+    {
+      "id": "nicole",
+      "name": "Nicole",
+      "avatar": "🌸",
+      "color": "#9B5B82",
+      "savedIds": [
+        "financier",
+        "meringues",
+        "succes-praline",
+        "truffes-chocolat",
+        "biscuit-noel"
+      ]
+    }
+  ],
+  "notifications": [
+    {
+      "id": "notif-1",
+      "fromProfileId": "nicole",
+      "toProfileId": "laure",
+      "recipeId": "succes-praline",
+      "message": "J'ai refait le Succès praliné dimanche, un délice ! Tu l'as bien dans ton carnet ?",
+      "createdAt": "2026-12-05T09:15:00",
+      "read": false
+    },
+    {
+      "id": "notif-2",
+      "fromProfileId": "millemont",
+      "toProfileId": "laure",
+      "recipeId": "mini-canneles",
+      "message": "Astuce pour les cannelés : bien laisser reposer la pâte au moins 1h !",
+      "createdAt": "2026-12-04T18:30:00",
+      "read": true
+    }
+  ],
+  "recipes": [
+    {
+      "id": "rec-1796470790771",
+      "title": "Courge Spaghetti à la Carbonara",
+      "category": "Plats",
+      "sourceFile": "https://lescommis.com/recettes/courge-spaghetti-a-la-carbonara/",
+      "photo": "/uploads/photo_1796471511645_Courge_spaghett_s_PF_af4.jpg",
+      "emoji": "🌐",
+      "baseServings": 4,
+      "servingsUnit": "personnes",
+      "baseEggs": 1,
+      "eggLabel": "œufs",
+      "prepMinutes": 25,
+      "restMinutes": 0,
+      "cookMinutes": 20,
+      "equipment": [],
+      "ingredients": [
+        {
+          "group": "Ingrédients",
+          "name": "Courge spaghetti",
+          "key": "courge_spaghetti",
+          "qty": 1,
+          "unit": "",
+          "icon": "🥄",
+          "isEgg": false
+        },
+        {
+          "group": "Ingrédients",
+          "name": "Crème liquide",
+          "key": "cr_me_liquide",
+          "qty": 400,
+          "unit": "ml",
+          "icon": "🥛",
+          "isEgg": false
+        },
+        {
+          "group": "Ingrédients",
+          "name": "Lardons",
+          "key": "lardons",
+          "qty": 200,
+          "unit": "g",
+          "icon": "🥓",
+          "isEgg": false
+        },
+        {
+          "group": "Ingrédients",
+          "name": "Grana padano",
+          "key": "grana_padano",
+          "qty": 100,
+          "unit": "g",
+          "icon": "💧",
+          "isEgg": false
+        },
+        {
+          "group": "Ingrédients",
+          "name": "Ail",
+          "key": "ail",
+          "qty": 2,
+          "unit": "gousses",
+          "icon": "🥄",
+          "isEgg": false
+        },
+        {
+          "group": "Ingrédients",
+          "name": "Huile neutre",
+          "key": "huile_neutre",
+          "qty": 5,
+          "unit": "ml",
+          "icon": "🌻",
+          "isEgg": false
+        },
+        {
+          "group": "Ingrédients",
+          "name": "Œufs",
+          "key": "oeuf",
+          "qty": 1,
+          "unit": "",
+          "icon": "🥚",
+          "isEgg": true
+        }
+      ],
+      "steps": [
+        "Préchauffez votre four à 210°C en chaleur tournante",
+        "Couvrez une plaque de papier cuisson",
+        "Coupez la courge spaghetti en 2 dans la longueur et videz les graines",
+        "Badigeonnez la chair d'huile neutre, salez, poivrez",
+        "Enfournez pendant 45 à 50 min",
+        "Temps libre de 30min !",
+        "10 min avant la fin de cuisson de la courge :",
+        "Épluchez et hachez l'ail",
+        "Chauffez une poêle à feu vif sans ajout de matière grasse",
+        "Faites-y griller les lardons pendant 4 min en remuant bien,",
+        "Puis, ajoutez l'ail et faites cuire 1 min supplémentaire",
+        "Ajoutez la crème, salez et poivrez",
+        "Mélangez bien et coupez le feu",
+        "Sortez la courge spaghetti du four et grattez la chair à l’aide d'une fourchette",
+        "Cela va former des petits spaghettis",
+        "Raclez bien les bords",
+        "Versez la sauce carbonara dans chaque demi-courge",
+        "Si vous aimez, ajoutez un jaune d'œuf par-dessus",
+        "Mélangez bien, parsemez de copeaux de Grana Padano et dégustez aussitôt"
+      ],
+      "notes": "Importée depuis le web : https://lescommis.com/recettes/courge-spaghetti-a-la-carbonara/",
+      "labels": [
+        "À tester"
+      ],
+      "familyNotes": [],
+      "authorId": "millemont",
+      "photoFocus": "50% 50%"
+    },
+    {
+      "id": "beignets-crevettes",
+      "title": "Beignets de crevettes",
+      "category": "Entrées / Apéro",
+      "authorId": "laure",
+      "sourceFile": "Beignets de crevettes.docx",
+      "photo": "",
+      "emoji": "🍤",
+      "baseServings": 4,
+      "servingsUnit": "personnes",
+      "baseEggs": 1,
+      "eggLabel": "œuf(s)",
+      "prepMinutes": 10,
+      "restMinutes": 30,
+      "cookMinutes": 10,
+      "equipment": [
+        "Saladier",
+        "Fouet",
+        "Friteuse ou grande casserole (bain d'huile)",
+        "Papier absorbant"
+      ],
+      "ingredients": [
+        {
+          "group": "Pâte à beignet",
+          "name": "Farine",
+          "key": "farine",
+          "qty": 100,
+          "unit": "g",
+          "icon": "🌾"
+        },
+        {
+          "group": "Pâte à beignet",
+          "name": "Œufs",
+          "key": "oeuf",
+          "qty": 1,
+          "unit": "pièce",
+          "icon": "🥚",
+          "isEgg": true
+        },
+        {
+          "group": "Pâte à beignet",
+          "name": "Huile",
+          "key": "huile",
+          "qty": 1,
+          "unit": "c. à soupe",
+          "icon": "🌻"
+        },
+        {
+          "group": "Pâte à beignet",
+          "name": "Levure chimique",
+          "key": "levure",
+          "qty": 0.5,
+          "unit": "sachet",
+          "icon": "✨"
+        },
+        {
+          "group": "Pâte à beignet",
+          "name": "Eau tiède",
+          "key": "eau",
+          "qty": 7,
+          "unit": "cl",
+          "icon": "💧"
+        },
+        {
+          "group": "Pâte à beignet",
+          "name": "Sel",
+          "key": "sel",
+          "qty": 1,
+          "unit": "pincée",
+          "icon": "🧂"
+        },
+        {
+          "group": "Garniture (à prévoir)",
+          "name": "Crevettes décortiquées",
+          "key": "crevettes",
+          "qty": 300,
+          "unit": "g",
+          "icon": "🍤"
+        }
+      ],
+      "steps": [
+        "Mélanger la farine, le sel et la levure dans un saladier.",
+        "Ajouter l'huile, l'œuf et l'eau tiède progressivement tout en fouettant pour obtenir une pâte lisse.",
+        "Laisser reposer la pâte 30 minutes à température ambiante.",
+        "Tremper les crevettes dans la pâte et les faire dorer dans l'huile chaude, puis égoutter sur papier absorbant."
+      ],
+      "notes": "Astuce : la fiche d'origine donnait uniquement la pâte à beignet — pensez à prévoir environ 300 g de crevettes décortiquées.",
+      "labels": [],
+      "familyNotes": []
+    },
+    {
+      "id": "soupe-oups",
+      "title": "La soupe oups",
+      "category": "Plats",
+      "authorId": "laure",
+      "sourceFile": "La soupe oups.docx",
+      "photo": "",
+      "emoji": "🥣",
+      "baseServings": 6,
+      "servingsUnit": "bols",
+      "baseEggs": 0,
+      "eggLabel": "",
+      "prepMinutes": 15,
+      "restMinutes": 0,
+      "cookMinutes": 30,
+      "equipment": [
+        "Économe & couteau",
+        "Grand fait-tout",
+        "Mixeur plongeant (ou blender)"
+      ],
+      "ingredients": [
+        {
+          "group": "Légumes",
+          "name": "Pommes de terre",
+          "key": "pomme_de_terre",
+          "qty": 10,
+          "unit": "pièces",
+          "icon": "🥔"
+        },
+        {
+          "group": "Légumes",
+          "name": "Carottes",
+          "key": "carotte",
+          "qty": 4,
+          "unit": "pièces",
+          "icon": "🥕"
+        },
+        {
+          "group": "Légumes",
+          "name": "Navet",
+          "key": "navet",
+          "qty": 1,
+          "unit": "pièce",
+          "icon": "🥬"
+        },
+        {
+          "group": "Légumes",
+          "name": "Oignon",
+          "key": "oignon",
+          "qty": 1,
+          "unit": "pièce",
+          "icon": "🧅"
+        },
+        {
+          "group": "Légumes",
+          "name": "Poireau",
+          "key": "poireau",
+          "qty": 1,
+          "unit": "pièce",
+          "icon": "🥬"
+        },
+        {
+          "group": "Cuisson",
+          "name": "Eau",
+          "key": "eau",
+          "qty": 1.5,
+          "unit": "L",
+          "icon": "💧"
+        },
+        {
+          "group": "Cuisson",
+          "name": "Sel",
+          "key": "sel",
+          "qty": 1,
+          "unit": "pincée",
+          "icon": "🧂"
+        }
+      ],
+      "steps": [
+        "Éplucher et couper tous les légumes en morceaux.",
+        "Mettre l'eau, le sel et les légumes dans un grand fait-tout.",
+        "Faire cuire à couvert pendant 30 minutes.",
+        "Mixer le tout jusqu'à obtenir une soupe bien veloutée."
+      ],
+      "notes": "Recette simple et réconfortante des soirs d'hiver !",
+      "labels": [],
+      "familyNotes": []
+    },
+    {
+      "id": "dauphinois-confit-canard",
+      "title": "Le Dauphinois au confit de canard",
+      "category": "Plats",
+      "authorId": "laure",
+      "sourceFile": "Dauphinois confit canard.jpg",
+      "photo": "",
+      "emoji": "🦆",
+      "baseServings": 6,
+      "servingsUnit": "personnes",
+      "baseEggs": 0,
+      "eggLabel": "",
+      "prepMinutes": 25,
+      "restMinutes": 0,
+      "cookMinutes": 60,
+      "equipment": [
+        "Plat à gratin (beurré)",
+        "Économe & mandoline (ou couteau fin)",
+        "Couteau / hachoir (pour l'ail et le persil)"
+      ],
+      "ingredients": [
+        {
+          "group": "Gratin & Confit",
+          "name": "Confit de canard",
+          "key": "confit_de_canard",
+          "qty": 1,
+          "unit": "boîte",
+          "icon": "🦆",
+          "isEgg": false
+        },
+        {
+          "group": "Gratin & Confit",
+          "name": "Pommes de terre",
+          "key": "pommes_de_terre",
+          "qty": 1.25,
+          "unit": "kg",
+          "icon": "🥔",
+          "isEgg": false
+        },
+        {
+          "group": "Gratin & Confit",
+          "name": "Gousses d'ail",
+          "key": "gousses_d_ail",
+          "qty": 4,
+          "unit": "pièces",
+          "icon": "🧄",
+          "isEgg": false
+        },
+        {
+          "group": "Gratin & Confit",
+          "name": "Persil haché",
+          "key": "persil_hach_",
+          "qty": 50,
+          "unit": "ml",
+          "icon": "🌿",
+          "isEgg": false
+        },
+        {
+          "group": "Gratin & Confit",
+          "name": "Lait",
+          "key": "lait",
+          "qty": 250,
+          "unit": "ml",
+          "icon": "🥛",
+          "isEgg": false
+        },
+        {
+          "group": "Pour le plat",
+          "name": "Beurre",
+          "key": "beurre",
+          "qty": 15,
+          "unit": "g",
+          "icon": "🧈",
+          "isEgg": false
+        }
+      ],
+      "steps": [
+        "Préchauffer le four à 200°C.",
+        "Ouvrir la boîte de confit de canard. Retirer la graisse (en garder environ 50 ml), la peau et les os, puis émietter la chair.",
+        "Éplucher et émincer les pommes de terre en rondelles très fines, puis hacher l'ail.",
+        "Dans un plat beurré, disposer un tiers des pommes de terre, puis la moitié de la chair de canard émiettée, la moitié de l'ail haché et du persil. Saler et poivrer.",
+        "Recommencer l'opération (deuxième tiers de pommes de terre, reste de canard, ail et persil), puis terminer par le dernier tiers de pommes de terre.",
+        "Verser les 250 ml de lait, arroser avec les 50 ml de graisse de canard réservés, et enfourner pendant 1 heure à 200°C."
+      ],
+      "notes": "Fiche manuscrite extraite de Dauphinois confit canard.jpg. Précision ajoutée sur l'étape du lait (250 ml listés dans les ingrédients) et du beurre pour le plat.",
+      "labels": [
+        "Classique famille",
+        "Festif"
+      ],
+      "familyNotes": []
+    },
+    {
+      "id": "trianon-pdf",
+      "title": "Trianon (Royal au chocolat)",
+      "category": "Desserts",
+      "authorId": "laure",
+      "sourceFile": "Recette_Trianon.pdf",
+      "photo": "/uploads/photo_1796471906286_crop_trianon-pdf_crop.jpg",
+      "emoji": "🍰",
+      "baseServings": 8,
+      "servingsUnit": "parts",
+      "baseEggs": 3,
+      "eggLabel": "œufs (3 blancs + 3 jaunes)",
+      "prepMinutes": 35,
+      "restMinutes": 240,
+      "cookMinutes": 10,
+      "equipment": [
+        "Cercle à pâtisserie",
+        "Batteur électrique",
+        "Plaque de cuisson + papier sulfurisé",
+        "Maryse / spatule"
+      ],
+      "ingredients": [
+        {
+          "group": "Pour le Biscuit",
+          "name": "Poudre d'amandes",
+          "key": "poudre_amande",
+          "qty": 40,
+          "unit": "g",
+          "icon": "🌰",
+          "isEgg": false
+        },
+        {
+          "group": "Pour le Biscuit",
+          "name": "Sucre glace",
+          "key": "sucre_glace",
+          "qty": 40,
+          "unit": "g",
+          "icon": "🍬"
+        },
+        {
+          "group": "Pour le Biscuit",
+          "name": "Farine",
+          "key": "farine",
+          "qty": 15,
+          "unit": "g",
+          "icon": "🌾"
+        },
+        {
+          "group": "Pour le Biscuit",
+          "name": "Lait",
+          "key": "lait",
+          "qty": 24,
+          "unit": "g",
+          "icon": "🥛"
+        },
+        {
+          "group": "Pour le Biscuit",
+          "name": "Blancs d'œufs",
+          "key": "oeuf",
+          "qty": 3,
+          "unit": "blancs",
+          "icon": "🥚",
+          "isEgg": true
+        },
+        {
+          "group": "Pour le Biscuit",
+          "name": "Sucre en poudre",
+          "key": "sucre",
+          "qty": 15,
+          "unit": "g",
+          "icon": "🍚"
+        },
+        {
+          "group": "Pour le Croquant au Praliné",
+          "name": "Crêpes dentelles (Gavottes nature)",
+          "key": "gavottes",
+          "qty": 1,
+          "unit": "paquet",
+          "icon": "🧇"
+        },
+        {
+          "group": "Pour le Croquant au Praliné",
+          "name": "Chocolat praliné",
+          "key": "praline",
+          "qty": 180,
+          "unit": "g",
+          "icon": "🍫"
+        },
+        {
+          "group": "Pour la Mousse au Chocolat",
+          "name": "Chocolat noir dessert",
+          "key": "chocolat_noir",
+          "qty": 200,
+          "unit": "g",
+          "icon": "🍫"
+        },
+        {
+          "group": "Pour la Mousse au Chocolat",
+          "name": "Jaunes d'œufs",
+          "key": "oeuf",
+          "qty": 3,
+          "unit": "jaunes",
+          "icon": "🥚",
+          "isEgg": true
+        },
+        {
+          "group": "Pour la Mousse au Chocolat",
+          "name": "Crème liquide 30% MG (la rouge)",
+          "key": "creme_liquide",
+          "qty": 250,
+          "unit": "g",
+          "icon": "🥛"
+        },
+        {
+          "group": "Pour la Mousse au Chocolat",
+          "name": "Lait",
+          "key": "lait",
+          "qty": 7,
+          "unit": "cl",
+          "icon": "🥛"
+        }
+      ],
+      "steps": [
+        "Biscuit : Monter en neige les 3 blancs d'œufs puis serrer avec les 15 g de sucre en poudre.",
+        "Biscuit : Dans un autre récipient, mélanger la poudre d'amande, le sucre glace, la farine et les 24 g de lait. Incorporer délicatement les blancs.",
+        "Biscuit : Cuire au four 10 minutes à 180°C.",
+        "Croquant au praliné : Faire fondre le chocolat praliné au micro-ondes, ajouter les gavottes écrasées et étaler sur le biscuit refroidi.",
+        "Mousse au chocolat : Faire fondre le chocolat noir au micro-ondes et faire chauffer les 7 cl de lait.",
+        "Mousse : Mélanger les jaunes d'œufs au chocolat fondu, puis ajouter le lait chaud et mélanger.",
+        "Mousse : Monter la crème liquide bien froide en chantilly et l'incorporer petit à petit au chocolat en remuant délicatement.",
+        "Montage : Verser la mousse sur le croquant au praliné et placer au réfrigérateur pendant au moins 4 heures."
+      ],
+      "notes": "Photo et fiche extraites de Recette_Trianon.pdf. Existe aussi en version grand format (5 œufs) dans 'Trianon c trop bon.docx'.",
+      "labels": [
+        "Une tuerie",
+        "Festif"
+      ],
+      "familyNotes": [
+        {
+          "id": "fn-trianon-1",
+          "authorId": "laure",
+          "text": "Indispensable pour les anniversaires ! Le croquant aux gavottes fait toute la différence.",
+          "createdAt": "2026-12-03T18:20:00"
+        },
+        {
+          "id": "fn-trianon-2",
+          "authorId": "aj",
+          "text": "Validé à 100%, il disparaît en 10 minutes à chaque fois !",
+          "createdAt": "2026-12-04T11:05:00"
+        }
+      ],
+      "photoFocus": "50% 50%",
+      "originalPhoto": "/assets/trianon.jpg",
+      "cropState": {
+        "zoom": 1,
+        "normX": 0,
+        "normY": 0
+      }
+    },
+    {
+      "id": "gateau-choco-laure",
+      "title": "Gâteau au chocolat de Laure",
+      "category": "Desserts",
+      "authorId": "laure",
+      "sourceFile": "Gâteau au Chocolat de Laure.doc",
+      "photo": "",
+      "emoji": "🍫",
+      "baseServings": 8,
+      "servingsUnit": "parts",
+      "baseEggs": 5,
+      "eggLabel": "œufs",
+      "prepMinutes": 15,
+      "restMinutes": 0,
+      "cookMinutes": 30,
+      "equipment": [
+        "Moule à gâteau",
+        "Casserole",
+        "Grand saladier & fouet"
+      ],
+      "ingredients": [
+        {
+          "group": "Gâteau",
+          "name": "Chocolat noir",
+          "key": "chocolat_noir",
+          "qty": 200,
+          "unit": "g",
+          "icon": "🍫",
+          "isEgg": false
+        },
+        {
+          "group": "Gâteau",
+          "name": "Beurre",
+          "key": "beurre",
+          "qty": 25,
+          "unit": "g",
+          "icon": "🧈",
+          "isEgg": false
+        },
+        {
+          "group": "Gâteau",
+          "name": "Lait (1/2 verre)",
+          "key": "lait",
+          "qty": 10,
+          "unit": "cl",
+          "icon": "🥛",
+          "isEgg": false
+        },
+        {
+          "group": "Gâteau",
+          "name": "Sucre",
+          "key": "sucre",
+          "qty": 180,
+          "unit": "g",
+          "icon": "🍚",
+          "isEgg": false
+        },
+        {
+          "group": "Gâteau",
+          "name": "Œufs",
+          "key": "oeuf",
+          "qty": 5,
+          "unit": "pièces",
+          "icon": "🥚",
+          "isEgg": true
+        },
+        {
+          "group": "Gâteau",
+          "name": "Farine (3 c. à soupe)",
+          "key": "farine",
+          "qty": 90,
+          "unit": "g",
+          "icon": "🌾",
+          "isEgg": false
+        },
+        {
+          "group": "Gâteau",
+          "name": "Levure chimique",
+          "key": "levure_chimique",
+          "qty": 1,
+          "unit": "sachet",
+          "icon": "✨",
+          "isEgg": false
+        },
+        {
+          "group": "Glaçage",
+          "name": "Chocolat noir",
+          "key": "chocolat_noir",
+          "qty": 100,
+          "unit": "g",
+          "icon": "🍫",
+          "isEgg": false
+        },
+        {
+          "group": "Glaçage",
+          "name": "Un peu de lait",
+          "key": "lait",
+          "qty": 3,
+          "unit": "cl",
+          "icon": "🥛",
+          "isEgg": false
+        }
+      ],
+      "steps": [
+        "Préchauffer le four à 180°C.",
+        "Dans une casserole, faire fondre les 200 g de chocolat et le beurre dans les 10 cl de lait.",
+        "Dans un récipient, blanchir les œufs avec le sucre.",
+        "Ajouter le chocolat fondu dans le précédent récipient et mélanger.",
+        "Ajouter la farine et la levure tout en mélangeant.",
+        "Enfourner pendant 35 minutes à 180°C.",
+        "Une fois le gâteau démoulé, faire fondre les 100 g de chocolat dans un peu de lait et l'étaler sur le gâteau."
+      ],
+      "notes": "Le classique de Laure ! Parfait avec 5 œufs, facilement ajustable si vous n'avez que 3 ou 4 œufs.",
+      "labels": [
+        "Classique famille",
+        "Une tuerie"
+      ],
+      "familyNotes": [
+        {
+          "id": "fn-laure-1",
+          "authorId": "laure",
+          "text": "Moelleux garanti si on respecte bien les 35 minutes de cuisson à 180°C.",
+          "createdAt": "2026-12-02T16:40:00"
+        }
+      ]
+    },
+    {
+      "id": "mini-canneles",
+      "title": "Mini-cannelés bordelais",
+      "category": "Desserts",
+      "authorId": "laure",
+      "sourceFile": "Mini_canneles.doc (recette 1/2)",
+      "photo": "",
+      "emoji": "🍮",
+      "baseServings": 60,
+      "servingsUnit": "mini-cannelés",
+      "baseEggs": 4,
+      "eggLabel": "œufs (2 entiers + 2 jaunes)",
+      "prepMinutes": 15,
+      "restMinutes": 60,
+      "cookMinutes": 65,
+      "equipment": [
+        "Moules à mini-cannelés en silicone",
+        "Casserole",
+        "Batteur électrique"
+      ],
+      "ingredients": [
+        {
+          "group": "Appareil à cannelés",
+          "name": "Lait",
+          "key": "lait",
+          "qty": 50,
+          "unit": "cl",
+          "icon": "🥛",
+          "isEgg": false
+        },
+        {
+          "group": "Appareil à cannelés",
+          "name": "Beurre",
+          "key": "beurre",
+          "qty": 50,
+          "unit": "g",
+          "icon": "🧈",
+          "isEgg": false
+        },
+        {
+          "group": "Appareil à cannelés",
+          "name": "Œufs",
+          "key": "oeuf",
+          "qty": 2,
+          "unit": "pièces",
+          "icon": "🥚",
+          "isEgg": true
+        },
+        {
+          "group": "Appareil à cannelés",
+          "name": "Jaunes d'œufs",
+          "key": "oeuf",
+          "qty": 2,
+          "unit": "jaunes",
+          "icon": "🥚",
+          "isEgg": true
+        },
+        {
+          "group": "Appareil à cannelés",
+          "name": "Farine",
+          "key": "farine",
+          "qty": 100,
+          "unit": "g",
+          "icon": "🌾",
+          "isEgg": false
+        },
+        {
+          "group": "Appareil à cannelés",
+          "name": "Sucre en poudre",
+          "key": "sucre",
+          "qty": 250,
+          "unit": "g",
+          "icon": "🍚",
+          "isEgg": false
+        },
+        {
+          "group": "Appareil à cannelés",
+          "name": "Rhum brun",
+          "key": "rhum_brun",
+          "qty": 1,
+          "unit": "c. à soupe",
+          "icon": "🥃",
+          "isEgg": false
+        },
+        {
+          "group": "Appareil à cannelés",
+          "name": "Arôme vanille",
+          "key": "ar_me_vanille",
+          "qty": 1,
+          "unit": "c. à soupe",
+          "icon": "🌿",
+          "isEgg": false
+        }
+      ],
+      "steps": [
+        "Mettre le lait à bouillir avec le beurre.",
+        "Pendant ce temps, mélanger au batteur la farine, le sucre et les œufs (2 entiers + 2 jaunes).",
+        "Incorporer le lait bouillant tout en mélangeant.",
+        "Laisser reposer la pâte 1 heure (idéal pour que la farine gonfle).",
+        "Ajouter le rhum et l'arôme vanille et bien mélanger de nouveau.",
+        "Préchauffer le four à 250°C. Remplir les moules à mini-cannelés en silicone aux 2/3 sans les beurrer.",
+        "Enfourner 10 minutes à 250°C, puis baisser à 180°C pendant environ 45 minutes."
+      ],
+      "notes": "Astuce anti-gaspillage : gardez les 2 blancs d'œufs restants pour faire la recette des meringues qui se trouvait juste en dessous dans le fichier !",
+      "labels": [
+        "Classique famille",
+        "Une tuerie"
+      ],
+      "familyNotes": [
+        {
+          "id": "fn-can-1",
+          "authorId": "millemont",
+          "text": "Bien préchauffer à 250°C au départ pour qu'ils caramélisent comme il faut.",
+          "createdAt": "2026-12-04T18:35:00"
+        },
+        {
+          "id": "fn-1796473882147",
+          "authorId": "laure",
+          "text": "A la fin de la cuisson, laisser refroidir 5min avant de retourner la plaque pour un démoulage optimal :-p",
+          "createdAt": "2026-12-05T12:31:22.147Z"
+        }
+      ]
+    },
+    {
+      "id": "meringues",
+      "title": "Meringues légères",
+      "category": "Desserts",
+      "authorId": "laure",
+      "sourceFile": "Mini_canneles.doc (recette 2/2)",
+      "photo": "",
+      "emoji": "☁️",
+      "baseServings": 20,
+      "servingsUnit": "meringues",
+      "baseEggs": 2,
+      "eggLabel": "blancs d'œufs",
+      "prepMinutes": 15,
+      "restMinutes": 0,
+      "cookMinutes": 60,
+      "equipment": [
+        "Batteur électrique",
+        "Spatule en silicone (maryse)",
+        "Plaque de cuisson + papier sulfurisé"
+      ],
+      "ingredients": [
+        {
+          "group": "Meringue",
+          "name": "Blancs d'œufs",
+          "key": "oeuf",
+          "qty": 2,
+          "unit": "blancs",
+          "icon": "🥚",
+          "isEgg": true
+        },
+        {
+          "group": "Meringue",
+          "name": "Sel",
+          "key": "sel",
+          "qty": 1,
+          "unit": "pincée",
+          "icon": "🧂"
+        },
+        {
+          "group": "Meringue",
+          "name": "Sucre en poudre",
+          "key": "sucre",
+          "qty": 50,
+          "unit": "g",
+          "icon": "🍚"
+        },
+        {
+          "group": "Meringue",
+          "name": "Sucre glace",
+          "key": "sucre_glace",
+          "qty": 50,
+          "unit": "g",
+          "icon": "🍬"
+        }
+      ],
+      "steps": [
+        "Monter les blancs en neige avec la pincée de sel.",
+        "Ajouter le sucre en poudre et continuer de battre jusqu'à obtenir un bec ferme.",
+        "Incorporer délicatement le sucre glace avec une spatule en silicone.",
+        "Dresser sur plaque et cuire à 120°C pendant 1 heure."
+      ],
+      "notes": "Trouvée sur la 2e page du fichier Mini_canneles.doc ! Parfaite pour utiliser les blancs d'œufs des cannelés ou des truffes.",
+      "labels": [],
+      "familyNotes": []
+    },
+    {
+      "id": "42-mini-brownies",
+      "title": "42 mini brownies",
+      "category": "Desserts",
+      "authorId": "laure",
+      "sourceFile": "42 mini brownies.docx",
+      "photo": "",
+      "emoji": "🟫",
+      "baseServings": 42,
+      "servingsUnit": "mini brownies",
+      "baseEggs": 3,
+      "eggLabel": "œufs",
+      "prepMinutes": 10,
+      "restMinutes": 0,
+      "cookMinutes": 15,
+      "equipment": [
+        "Moules à mini-brownies / bouchées silicone",
+        "Batteur électrique",
+        "Saladier"
+      ],
+      "ingredients": [
+        {
+          "group": "Pâte à brownie",
+          "name": "Chocolat noir",
+          "key": "chocolat_noir",
+          "qty": 200,
+          "unit": "g",
+          "icon": "🍫"
+        },
+        {
+          "group": "Pâte à brownie",
+          "name": "Beurre",
+          "key": "beurre",
+          "qty": 125,
+          "unit": "g",
+          "icon": "🧈"
+        },
+        {
+          "group": "Pâte à brownie",
+          "name": "Œufs",
+          "key": "oeuf",
+          "qty": 3,
+          "unit": "pièces",
+          "icon": "🥚",
+          "isEgg": true
+        },
+        {
+          "group": "Pâte à brownie",
+          "name": "Sucre",
+          "key": "sucre",
+          "qty": 110,
+          "unit": "g",
+          "icon": "🍚"
+        },
+        {
+          "group": "Pâte à brownie",
+          "name": "Farine",
+          "key": "farine",
+          "qty": 60,
+          "unit": "g",
+          "icon": "🌾"
+        }
+      ],
+      "steps": [
+        "Faire fondre le chocolat noir et le beurre ensemble.",
+        "Ajouter les œufs un à un en mélangeant bien.",
+        "Ajouter le sucre, puis la farine.",
+        "Passer 1 minute au batteur pour lisser la pâte.",
+        "Cuire à 180°C (environ 12 à 15 min selon la taille des moules)."
+      ],
+      "notes": "Le temps exact en minutes était effacé sur la fiche d'origine ('Min a 180°c') — vous pouvez l'ajuster selon votre four !",
+      "labels": [],
+      "familyNotes": []
+    },
+    {
+      "id": "chocolat-croquant",
+      "title": "Barres croquantes chocolat & cacahuètes",
+      "category": "Desserts",
+      "authorId": "laure",
+      "sourceFile": "Gâteau au chocolat Croquant.docx",
+      "photo": "/assets/chocolat_croquant.jpg",
+      "emoji": "🥜",
+      "baseServings": 12,
+      "servingsUnit": "barres",
+      "baseEggs": 0,
+      "eggLabel": "",
+      "prepMinutes": 15,
+      "restMinutes": 60,
+      "cookMinutes": 0,
+      "equipment": [
+        "Plat carré de cuisson",
+        "Papier parchemin (sulfurisé)",
+        "Grand bol & fouet"
+      ],
+      "ingredients": [
+        {
+          "group": "Barres sans cuisson",
+          "name": "Céréales de riz croustillantes (ou corn flakes)",
+          "key": "cereales",
+          "qty": 3,
+          "unit": "tasses",
+          "icon": "🥣"
+        },
+        {
+          "group": "Barres sans cuisson",
+          "name": "Chocolat noir ou pépites",
+          "key": "chocolat_noir",
+          "qty": 240,
+          "unit": "g",
+          "icon": "🍫"
+        },
+        {
+          "group": "Barres sans cuisson",
+          "name": "Beurre d'arachide (cacahuète)",
+          "key": "beurre_cacahuete",
+          "qty": 1,
+          "unit": "tasse",
+          "icon": "🥜"
+        },
+        {
+          "group": "Barres sans cuisson",
+          "name": "Sirop d'érable",
+          "key": "sirop_erable",
+          "qty": 0.5,
+          "unit": "tasse",
+          "icon": "🍁"
+        },
+        {
+          "group": "Barres sans cuisson",
+          "name": "Huile de noix de coco",
+          "key": "huile_coco",
+          "qty": 0.25,
+          "unit": "tasse",
+          "icon": "🥥"
+        }
+      ],
+      "steps": [
+        "Tapisser un plat carré de papier parchemin.",
+        "Mettre les céréales de riz croustillantes dans un grand bol.",
+        "Dans un autre bol, faire fondre le chocolat, le beurre d'arachide, le sirop d'érable et l'huile de coco (micro-ondes ou casserole) et fouetter.",
+        "Verser le mélange chocolaté sur les céréales et bien enrober.",
+        "Tasser dans le plat et réfrigérer au moins 1 heure jusqu'à ce que ce soit ferme, puis découper en barres."
+      ],
+      "notes": "Recette sans œuf et sans cuisson ! Se conserve jusqu'à 4 semaines au réfrigérateur.",
+      "labels": [
+        "Rapide",
+        "Sans cuisson"
+      ],
+      "familyNotes": [
+        {
+          "id": "fn-croq-1",
+          "authorId": "aj",
+          "text": "Super pratique avec des corn flakes ou du riz soufflé quand on ne veut pas allumer le four.",
+          "createdAt": "2026-12-01T14:10:00"
+        }
+      ]
+    },
+    {
+      "id": "carres-caramel-choco",
+      "title": "Shortbread Millionaire's (Carrés sablés caramel & chocolat)",
+      "category": "Desserts",
+      "authorId": "laure",
+      "sourceFile": "Ingrédients.docx",
+      "photo": "",
+      "emoji": "🍯",
+      "baseServings": 6,
+      "servingsUnit": "personnes",
+      "baseEggs": 0,
+      "eggLabel": "",
+      "prepMinutes": 20,
+      "restMinutes": 180,
+      "cookMinutes": 30,
+      "equipment": [
+        "Moule carré en silicone",
+        "Maryse (spatule)",
+        "Casserole + bain-marie"
+      ],
+      "ingredients": [
+        {
+          "group": "Pâte sablée",
+          "name": "Farine",
+          "key": "farine",
+          "qty": 180,
+          "unit": "g",
+          "icon": "🌾",
+          "isEgg": false
+        },
+        {
+          "group": "Pâte sablée",
+          "name": "Beurre demi-sel",
+          "key": "beurre",
+          "qty": 120,
+          "unit": "g",
+          "icon": "🧈",
+          "isEgg": false
+        },
+        {
+          "group": "Pâte sablée",
+          "name": "Sucre",
+          "key": "sucre",
+          "qty": 50,
+          "unit": "g",
+          "icon": "🍚",
+          "isEgg": false
+        },
+        {
+          "group": "Pâte sablée",
+          "name": "Sucre vanillé (facultatif)",
+          "key": "sucre",
+          "qty": 1,
+          "unit": "sachet",
+          "icon": "🌿",
+          "isEgg": false
+        },
+        {
+          "group": "Pâte sablée",
+          "name": "Levure chimique",
+          "key": "levure_chimique",
+          "qty": 0.5,
+          "unit": "sachet",
+          "icon": "✨",
+          "isEgg": false
+        },
+        {
+          "group": "Caramel",
+          "name": "Lait concentré sucré",
+          "key": "lait",
+          "qty": 400,
+          "unit": "g",
+          "icon": "🥛",
+          "isEgg": false
+        },
+        {
+          "group": "Caramel",
+          "name": "Beurre",
+          "key": "beurre",
+          "qty": 120,
+          "unit": "g",
+          "icon": "🧈",
+          "isEgg": false
+        },
+        {
+          "group": "Caramel",
+          "name": "Sucre",
+          "key": "sucre",
+          "qty": 100,
+          "unit": "g",
+          "icon": "🍚",
+          "isEgg": false
+        },
+        {
+          "group": "Caramel",
+          "name": "Miel",
+          "key": "miel",
+          "qty": 1,
+          "unit": "c. à soupe bombée",
+          "icon": "🍯",
+          "isEgg": false
+        },
+        {
+          "group": "Glaçage",
+          "name": "Chocolat noir",
+          "key": "chocolat_noir",
+          "qty": 200,
+          "unit": "g",
+          "icon": "🍫",
+          "isEgg": false
+        }
+      ],
+      "steps": [
+        "Base : Préchauffer le four à 170°C. Mélanger le beurre et le sucre à la maryse, ajouter la farine tamisée et la levure pour former une boule.",
+        "Base : Étaler dans un moule carré en silicone, tasser et piquer à la fourchette. Cuire 25 à 30 min (le biscuit doit rester blond).",
+        "Caramel : Faire fondre à feu doux le beurre, le miel et le sucre, puis ajouter le lait concentré sucré et cuire en remuant jusqu'à épaississement.",
+        "Verser le caramel sur le sablé et laisser reposer au moins 2h à température ambiante.",
+        "Finition : Faire fondre le chocolat au bain-marie, laisser tiédir, verser sur le caramel et placer au frais plusieurs heures avant de couper en carrés."
+      ],
+      "notes": "Fiche trouvée sous le nom 'Ingrédients.docx' !",
+      "labels": [],
+      "familyNotes": []
+    },
+    {
+      "id": "succes-praline",
+      "title": "Succès praliné",
+      "category": "Desserts",
+      "authorId": "laure",
+      "sourceFile": "Succès praliné.docx",
+      "photo": "",
+      "emoji": "🌰",
+      "baseServings": 8,
+      "servingsUnit": "parts",
+      "baseEggs": 5,
+      "eggLabel": "œufs (5 blancs + 2 jaunes)",
+      "prepMinutes": 40,
+      "restMinutes": 60,
+      "cookMinutes": 20,
+      "equipment": [
+        "Cercle à pâtisserie 20 cm",
+        "Robot pâtissier (ou batteur)",
+        "Casserole & film alimentaire"
+      ],
+      "ingredients": [
+        {
+          "group": "Dacquoise noisette",
+          "name": "Poudre d'amandes",
+          "key": "poudre_amande",
+          "qty": 75,
+          "unit": "g",
+          "icon": "🌰"
+        },
+        {
+          "group": "Dacquoise noisette",
+          "name": "Poudre de noisettes",
+          "key": "poudre_noisette",
+          "qty": 75,
+          "unit": "g",
+          "icon": "🌰"
+        },
+        {
+          "group": "Dacquoise noisette",
+          "name": "Farine",
+          "key": "farine",
+          "qty": 35,
+          "unit": "g",
+          "icon": "🌾"
+        },
+        {
+          "group": "Dacquoise noisette",
+          "name": "Sucre glace",
+          "key": "sucre_glace",
+          "qty": 100,
+          "unit": "g",
+          "icon": "🍬"
+        },
+        {
+          "group": "Dacquoise noisette",
+          "name": "Blancs d'œufs",
+          "key": "oeuf",
+          "qty": 5,
+          "unit": "blancs",
+          "icon": "🥚",
+          "isEgg": true
+        },
+        {
+          "group": "Dacquoise noisette",
+          "name": "Sucre en poudre",
+          "key": "sucre",
+          "qty": 40,
+          "unit": "g",
+          "icon": "🍚"
+        },
+        {
+          "group": "Crème mousseline praliné",
+          "name": "Lait entier",
+          "key": "lait",
+          "qty": 25,
+          "unit": "cl",
+          "icon": "🥛"
+        },
+        {
+          "group": "Crème mousseline praliné",
+          "name": "Arôme vanille",
+          "key": "vanille",
+          "qty": 1,
+          "unit": "c. à café",
+          "icon": "🌿"
+        },
+        {
+          "group": "Crème mousseline praliné",
+          "name": "Sucre en poudre",
+          "key": "sucre",
+          "qty": 50,
+          "unit": "g",
+          "icon": "🍚"
+        },
+        {
+          "group": "Crème mousseline praliné",
+          "name": "Jaunes d'œufs",
+          "key": "oeuf",
+          "qty": 2,
+          "unit": "jaunes",
+          "icon": "🥚",
+          "isEgg": true
+        },
+        {
+          "group": "Crème mousseline praliné",
+          "name": "Farine",
+          "key": "farine",
+          "qty": 10,
+          "unit": "g",
+          "icon": "🌾"
+        },
+        {
+          "group": "Crème mousseline praliné",
+          "name": "Maïzena",
+          "key": "maizena",
+          "qty": 20,
+          "unit": "g",
+          "icon": "🌽"
+        },
+        {
+          "group": "Crème mousseline praliné",
+          "name": "Beurre",
+          "key": "beurre",
+          "qty": 180,
+          "unit": "g",
+          "icon": "🧈"
+        },
+        {
+          "group": "Crème mousseline praliné",
+          "name": "Praliné",
+          "key": "praline",
+          "qty": 75,
+          "unit": "g",
+          "icon": "🍫"
+        }
+      ],
+      "steps": [
+        "Dacquoise : Préchauffer le four à 170°C. Mélanger amandes, noisettes, farine et sucre glace.",
+        "Monter les 5 blancs d'œufs avec 40 g de sucre, incorporer aux poudres et cuire en cercle de 20 cm pendant 20 min à 170°C.",
+        "Crème : Fouetter les 2 jaunes + 50 g sucre + Maïzena + farine. Chauffer le lait, verser dessus et faire épaissir sur le feu.",
+        "Hors du feu, ajouter 30 g de beurre, filmer au contact et laisser refroidir.",
+        "Au robot, fouetter la crème refroidie en ajoutant les 150 g de beurre mou restants petit à petit, puis la vanille et le praliné pendant 6-7 min.",
+        "Garnir la dacquoise et réserver 1h au frigo."
+      ],
+      "notes": "Pensez au film alimentaire au contact sur la crème pâtissière avant de refroidir !",
+      "labels": [
+        "À tester",
+        "Festif"
+      ],
+      "familyNotes": [
+        {
+          "id": "fn-suc-1",
+          "authorId": "nicole",
+          "text": "Prévoir un robot pour bien monter la crème mousseline au praliné, c'est bluffant.",
+          "createdAt": "2026-12-05T09:18:00"
+        }
+      ]
+    },
+    {
+      "id": "tarte-amandine",
+      "title": "Tarte amandine aux poires",
+      "category": "Desserts",
+      "authorId": "laure",
+      "sourceFile": "Tarte amandine.docx",
+      "photo": "",
+      "emoji": "🍐",
+      "baseServings": 6,
+      "servingsUnit": "parts",
+      "baseEggs": 2,
+      "eggLabel": "œufs",
+      "prepMinutes": 15,
+      "restMinutes": 0,
+      "cookMinutes": 30,
+      "equipment": [
+        "Moule à tarte",
+        "Saladier & fouet"
+      ],
+      "ingredients": [
+        {
+          "group": "Tarte",
+          "name": "Pâte brisée",
+          "key": "pate_brisee",
+          "qty": 1,
+          "unit": "rouleau",
+          "icon": "🥧"
+        },
+        {
+          "group": "Tarte",
+          "name": "Beurre",
+          "key": "beurre",
+          "qty": 90,
+          "unit": "g",
+          "icon": "🧈",
+          "isEgg": false
+        },
+        {
+          "group": "Tarte",
+          "name": "Sucre",
+          "key": "sucre",
+          "qty": 75,
+          "unit": "g",
+          "icon": "🍚"
+        },
+        {
+          "group": "Tarte",
+          "name": "Poudre d'amandes",
+          "key": "poudre_amande",
+          "qty": 100,
+          "unit": "g",
+          "icon": "🌰",
+          "isEgg": false
+        },
+        {
+          "group": "Tarte",
+          "name": "Œufs",
+          "key": "oeuf",
+          "qty": 2,
+          "unit": "pièces",
+          "icon": "🥚",
+          "isEgg": true
+        },
+        {
+          "group": "Tarte",
+          "name": "Poires",
+          "key": "poire",
+          "qty": 3,
+          "unit": "pièces",
+          "icon": "🍐"
+        },
+        {
+          "group": "Tarte",
+          "name": "Amandes effilées",
+          "key": "amandes_effilees",
+          "qty": 20,
+          "unit": "g",
+          "icon": "🌰"
+        }
+      ],
+      "steps": [
+        "Préchauffer le four à 180°C et foncer le moule avec la pâte brisée.",
+        "Travailler le beurre mou avec le sucre, puis incorporer les œufs et enfin la poudre d'amande.",
+        "Verser sur le fond de tarte, disposer les poires tranchées et parsemer d'amandes effilées.",
+        "Cuire 30 minutes à 180°C."
+      ],
+      "notes": "",
+      "labels": [],
+      "familyNotes": []
+    },
+    {
+      "id": "tiramisu",
+      "title": "Tiramisu chocolat & mascarpone",
+      "category": "Desserts",
+      "authorId": "laure",
+      "sourceFile": "Tiramisu.docx",
+      "photo": "",
+      "emoji": "☕",
+      "baseServings": 6,
+      "servingsUnit": "parts",
+      "baseEggs": 4,
+      "eggLabel": "œufs",
+      "prepMinutes": 20,
+      "restMinutes": 240,
+      "cookMinutes": 0,
+      "equipment": [
+        "Plat rectangulaire (ou verrines)",
+        "Batteur électrique",
+        "2 saladiers"
+      ],
+      "ingredients": [
+        {
+          "group": "Crème & Montage",
+          "name": "Mascarpone",
+          "key": "mascarpone",
+          "qty": 250,
+          "unit": "g",
+          "icon": "🧀"
+        },
+        {
+          "group": "Crème & Montage",
+          "name": "Œufs",
+          "key": "oeuf",
+          "qty": 4,
+          "unit": "pièces",
+          "icon": "🥚",
+          "isEgg": true
+        },
+        {
+          "group": "Crème & Montage",
+          "name": "Sucre roux",
+          "key": "sucre",
+          "qty": 80,
+          "unit": "g",
+          "icon": "🍚"
+        },
+        {
+          "group": "Crème & Montage",
+          "name": "Sucre vanillé",
+          "key": "sucre_vanille",
+          "qty": 1,
+          "unit": "sachet",
+          "icon": "🌿"
+        },
+        {
+          "group": "Crème & Montage",
+          "name": "Chocolat",
+          "key": "chocolat_noir",
+          "qty": 100,
+          "unit": "g",
+          "icon": "🍫"
+        },
+        {
+          "group": "Crème & Montage",
+          "name": "Biscuits à la cuillère",
+          "key": "biscuits_cuillere",
+          "qty": 1,
+          "unit": "paquet",
+          "icon": "🍪"
+        },
+        {
+          "group": "Crème & Montage",
+          "name": "Lait",
+          "key": "lait",
+          "qty": 15,
+          "unit": "cl",
+          "icon": "🥛",
+          "isEgg": false
+        },
+        {
+          "group": "Crème & Montage",
+          "name": "Cacao en poudre",
+          "key": "cacao",
+          "qty": 15,
+          "unit": "g",
+          "icon": "🍫"
+        }
+      ],
+      "steps": [
+        "Séparer les blancs des jaunes d'œufs.",
+        "Mélanger les jaunes avec le sucre roux et le sucre vanillé, puis ajouter le mascarpone.",
+        "Monter les blancs en neige ferme et les incorporer délicatement au mélange.",
+        "Alterner une couche de biscuits trempés dans le lait, le chocolat et une couche de crème.",
+        "Saupoudrer de cacao en poudre et laisser prendre au frais au moins 4h."
+      ],
+      "notes": "",
+      "labels": [],
+      "familyNotes": []
+    },
+    {
+      "id": "truffes-chocolat",
+      "title": "Truffes au chocolat",
+      "category": "Desserts",
+      "authorId": "laure",
+      "sourceFile": "Truffes au chocolat.docx",
+      "photo": "",
+      "emoji": "🍬",
+      "baseServings": 25,
+      "servingsUnit": "truffes",
+      "baseEggs": 2,
+      "eggLabel": "jaunes d'œufs",
+      "prepMinutes": 20,
+      "restMinutes": 60,
+      "cookMinutes": 0,
+      "equipment": [
+        "Casserole ou bain-marie",
+        "Assiette creuse (pour rouler dans le cacao)"
+      ],
+      "ingredients": [
+        {
+          "group": "Ganache",
+          "name": "Chocolat noir",
+          "key": "chocolat_noir",
+          "qty": 250,
+          "unit": "g",
+          "icon": "🍫"
+        },
+        {
+          "group": "Ganache",
+          "name": "Beurre",
+          "key": "beurre",
+          "qty": 80,
+          "unit": "g",
+          "icon": "🧈",
+          "isEgg": false
+        },
+        {
+          "group": "Ganache",
+          "name": "Jaunes d'œufs",
+          "key": "oeuf",
+          "qty": 2,
+          "unit": "jaunes",
+          "icon": "🥚",
+          "isEgg": true
+        },
+        {
+          "group": "Ganache",
+          "name": "Vanille liquide",
+          "key": "vanille",
+          "qty": 1,
+          "unit": "c. à café",
+          "icon": "🌿"
+        },
+        {
+          "group": "Ganache",
+          "name": "Sucre glace",
+          "key": "sucre_glace",
+          "qty": 90,
+          "unit": "g",
+          "icon": "🍬"
+        },
+        {
+          "group": "Enrobage",
+          "name": "Cacao en poudre",
+          "key": "cacao",
+          "qty": 50,
+          "unit": "g",
+          "icon": "🍫"
+        }
+      ],
+      "steps": [
+        "Faire fondre le chocolat avec le beurre.",
+        "Ajouter les 2 jaunes d'œufs, la vanille liquide et le sucre glace, bien mélanger.",
+        "Placer la ganache 1 heure au réfrigérateur pour qu'elle durcisse.",
+        "Former des petites boulettes et les rouler dans le cacao en poudre."
+      ],
+      "notes": "",
+      "labels": [],
+      "familyNotes": []
+    },
+    {
+      "id": "financier",
+      "title": "Financiers aux amandes",
+      "category": "Desserts",
+      "authorId": "laure",
+      "sourceFile": "Financier.docx",
+      "photo": "",
+      "emoji": "🧈",
+      "baseServings": 10,
+      "servingsUnit": "financiers",
+      "baseEggs": 2,
+      "eggLabel": "blancs d'œufs",
+      "prepMinutes": 10,
+      "restMinutes": 0,
+      "cookMinutes": 20,
+      "equipment": [
+        "Moules à financiers",
+        "Petite casserole (beurre fondu)"
+      ],
+      "ingredients": [
+        {
+          "group": "Pâte",
+          "name": "Blancs d'œufs",
+          "key": "oeuf",
+          "qty": 2,
+          "unit": "blancs",
+          "icon": "🥚",
+          "isEgg": true
+        },
+        {
+          "group": "Pâte",
+          "name": "Beurre",
+          "key": "beurre",
+          "qty": 50,
+          "unit": "g",
+          "icon": "🧈",
+          "isEgg": false
+        },
+        {
+          "group": "Pâte",
+          "name": "Poudre d'amandes",
+          "key": "poudre_amande",
+          "qty": 40,
+          "unit": "g",
+          "icon": "🌰"
+        },
+        {
+          "group": "Pâte",
+          "name": "Farine",
+          "key": "farine",
+          "qty": 30,
+          "unit": "g",
+          "icon": "🌾"
+        },
+        {
+          "group": "Pâte",
+          "name": "Sucre",
+          "key": "sucre",
+          "qty": 75,
+          "unit": "g",
+          "icon": "🍚"
+        }
+      ],
+      "steps": [
+        "Préchauffer le four à 200°C.",
+        "Mélanger les blancs d'œufs (non montés), la poudre d'amandes, la farine et le sucre.",
+        "Ajouter le beurre fondu et mélanger.",
+        "Verser dans les moules à financiers et cuire 20 minutes à 200°C."
+      ],
+      "notes": "Idéal pour écouler 2 blancs d'œufs restants (par ex. après les Truffes au chocolat) !",
+      "labels": [],
+      "familyNotes": []
+    },
+    {
+      "id": "biscuit-noel",
+      "title": "Biscuits de Noël aux amandes",
+      "category": "Desserts",
+      "authorId": "laure",
+      "sourceFile": "Biscuit de noel.docx (doublon Biscuit de noel_1.docx fusionné)",
+      "photo": "",
+      "emoji": "🎄",
+      "baseServings": 24,
+      "servingsUnit": "biscuits",
+      "baseEggs": 1,
+      "eggLabel": "œuf",
+      "prepMinutes": 15,
+      "restMinutes": 0,
+      "cookMinutes": 8,
+      "equipment": [
+        "Rouleau à pâtisserie",
+        "Emporte-pièces de Noël",
+        "Plaque de cuisson"
+      ],
+      "ingredients": [
+        {
+          "group": "Pâte sablée",
+          "name": "Farine",
+          "key": "farine",
+          "qty": 250,
+          "unit": "g",
+          "icon": "🌾"
+        },
+        {
+          "group": "Pâte sablée",
+          "name": "Beurre",
+          "key": "beurre",
+          "qty": 100,
+          "unit": "g",
+          "icon": "🧈"
+        },
+        {
+          "group": "Pâte sablée",
+          "name": "Sucre",
+          "key": "sucre",
+          "qty": 125,
+          "unit": "g",
+          "icon": "🍚"
+        },
+        {
+          "group": "Pâte sablée",
+          "name": "Levure chimique",
+          "key": "levure",
+          "qty": 1,
+          "unit": "sachet",
+          "icon": "✨"
+        },
+        {
+          "group": "Pâte sablée",
+          "name": "Poudre d'amandes",
+          "key": "poudre_amande",
+          "qty": 50,
+          "unit": "g",
+          "icon": "🌰"
+        },
+        {
+          "group": "Pâte sablée",
+          "name": "Œufs",
+          "key": "oeuf",
+          "qty": 1,
+          "unit": "pièce",
+          "icon": "🥚",
+          "isEgg": true
+        }
+      ],
+      "steps": [
+        "Préchauffer le four à 200°C.",
+        "Mélanger la farine, le sucre, la levure, la poudre d'amandes, le beurre et l'œuf pour former une boule de pâte.",
+        "Étaler la pâte et découper des formes à l'emporte-pièce.",
+        "Enfourner environ 8 minutes à 200°C."
+      ],
+      "notes": "Doublon détecté automatiquement entre Biscuit de noel.docx et Biscuit de noel_1.docx.",
+      "labels": [],
+      "familyNotes": []
+    },
+    {
+      "id": "crumble",
+      "title": "Crumble aux fruits",
+      "category": "Desserts",
+      "authorId": "laure",
+      "sourceFile": "Crumble.docx",
+      "photo": "",
+      "emoji": "🍎",
+      "baseServings": 4,
+      "servingsUnit": "personnes",
+      "baseEggs": 0,
+      "eggLabel": "",
+      "prepMinutes": 10,
+      "restMinutes": 0,
+      "cookMinutes": 30,
+      "equipment": [
+        "Plat à gratin",
+        "Saladier (sabler du bout des doigts)"
+      ],
+      "ingredients": [
+        {
+          "group": "Garniture",
+          "name": "Fruits de votre choix (pommes, poires, fruits rouges...)",
+          "key": "fruits",
+          "qty": 500,
+          "unit": "g",
+          "icon": "🍎"
+        },
+        {
+          "group": "Pâte à crumble",
+          "name": "Farine",
+          "key": "farine",
+          "qty": 150,
+          "unit": "g",
+          "icon": "🌾"
+        },
+        {
+          "group": "Pâte à crumble",
+          "name": "Sucre",
+          "key": "sucre",
+          "qty": 100,
+          "unit": "g",
+          "icon": "🍚"
+        },
+        {
+          "group": "Pâte à crumble",
+          "name": "Poudre d'amandes",
+          "key": "poudre_amande",
+          "qty": 50,
+          "unit": "g",
+          "icon": "🌰"
+        },
+        {
+          "group": "Pâte à crumble (à ajouter)",
+          "name": "Beurre",
+          "key": "beurre",
+          "qty": 100,
+          "unit": "g",
+          "icon": "🧈",
+          "isEgg": false
+        }
+      ],
+      "steps": [
+        "Couper les fruits choisis et les disposer au fond d'un plat à gratin.",
+        "Mélanger du bout des doigts la farine, le sucre, la poudre d'amandes et le beurre mou pour obtenir un sable grossier.",
+        "Répartir sur les fruits et cuire 30 minutes à 180°C."
+      ],
+      "notes": "Note : le beurre avait été oublié dans le texte d'origine de Crumble.docx (100 g ajoutés par défaut, modifiable librement) !",
+      "labels": [],
+      "familyNotes": []
+    }
+  ],
+  "labels": [
+    "Une tuerie",
+    "À tester",
+    "Classique famille",
+    "Rapide",
+    "Sans cuisson",
+    "Festif"
+  ]
+}

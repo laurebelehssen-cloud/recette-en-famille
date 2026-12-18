@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Recettes en Famille — Carnet de Cuisine</title>
+  <meta name="theme-color" content="#c85a32" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Recettes Famille" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img src="/assets/icons/icon-192.png" alt="Recettes en Famille" class="brand-logo-img" />
+        <div>
+          <h1>Recettes en Famille</h1>
+          <p class="brand-sub">Carnet partagé • Entrées, Plats &amp; Desserts</p>
+        </div>
+      </div>
+
+      <nav class="main-nav" aria-label="Navigation principale">
+        <button class="nav-btn active" data-tab="my-book">📂 Mon Carnet</button>
+        <button class="nav-btn" data-tab="family-lib">👨‍👩‍👧‍👦 Bibliothèque Famille</button>
+        <button class="nav-btn" data-tab="by-eggs">🥚 Par nb d'œufs</button>
+        <button class="nav-btn" data-tab="fridge">🧺 Avec ce que j'ai</button>
+        <button class="nav-btn" data-tab="ingredients">🥕 Ingrédients</button>
+        <button class="nav-btn" data-tab="import">➕ Importer / Créer</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <div class="profile-picker">
+          <button type="button" id="editProfileAvatarBtn" class="profile-avatar-btn" title="Changer l'icône ou la photo de ce profil"></button>
+          <label for="profileSelect" class="sr-only">Profil actif</label>
+          <select id="profileSelect" class="profile-select"></select>
+          <button id="addProfileBtn" class="icon-btn" title="Ajouter un profil famille">+ Profil</button>
+        </div>
+        <button id="notifBtn" class="notif-btn" title="Notifications et partages">
+          🔔 <span id="notifBadge" class="notif-badge hidden">0</span>
+        </button>
+        <button id="pinSettingsBtn" class="notif-btn" title="Code secret familial">🔒</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1 & 2: MON CARNET & BIBLIOTHEQUE FAMILLE -->
+    <section id="view-recipes" class="view-section">
+      <div class="section-banner" id="banner-info"></div>
+
+      <div class="toolbar">
+        <div class="folder-tabs" id="folderTabs">
+          <button class="folder-pill active" data-cat="Tous">📁 Toutes <span class="count" id="count-all">0</span></button>
+          <button class="folder-pill" data-cat="Entrées / Apéro">🍤 Entrées / Apéro <span class="count" id="count-entrees">0</span></button>
+          <button class="folder-pill" data-cat="Plats">🍲 Plats <span class="count" id="count-plats">0</span></button>
+          <button class="folder-pill" data-cat="Desserts">🍰 Desserts <span class="count" id="count-desserts">0</span></button>
+        </div>
+
+        <div class="search-filters">
+          <input type="search" id="searchInput" class="search-input" placeholder="Rechercher une recette, un ingrédient, un label..." />
+          <select id="authorFilter" class="filter-select hidden">
+            <option value="all">Toute la famille</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="label-filter-bar" id="labelFilterBar"></div>
+
+      <div id="recipesGrid" class="recipes-grid"></div>
+    </section>
+
+    <!-- TAB 3: RECHERCHE PAR NOMBRE D'OEUFS -->
+    <section id="view-eggs" class="view-section hidden">
+      <div class="card eggs-hero-panel">
+        <div class="eggs-hero-top">
+          <div>
+            <h2>🥚 Que puis-je faire avec mes œufs ?</h2>
+            <p class="muted">Choisissez combien d'œufs vous avez sous la main : toutes les recettes sans œuf ou utilisant au maximum ce nombre s'affichent instantanément (sans bloquer sur les autres ingrédients).</p>
+          </div>
+          <div class="eggs-picker-group">
+            <div class="eggs-quick-pills" id="eggsQuickPills">
+              <button type="button" class="egg-pill" data-egg-pick="0">0 œuf</button>
+              <button type="button" class="egg-pill" data-egg-pick="1">1 œuf</button>
+              <button type="button" class="egg-pill active" data-egg-pick="2">2 œufs</button>
+              <button type="button" class="egg-pill" data-egg-pick="3">3 œufs</button>
+              <button type="button" class="egg-pill" data-egg-pick="4">4 œufs</button>
+              <button type="button" class="egg-pill" data-egg-pick="5">5+ œufs</button>
+            </div>
+            <div class="stepper">
+              <button type="button" id="eggsTabMinus">−</button>
+              <span id="eggsTabVal">2</span>
+              <button type="button" id="eggsTabPlus">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="eggs-filters-row">
+          <div class="seg-group" id="eggsCatGroup">
+            <button class="seg-btn active" data-cat="Tous">Tout</button>
+            <button class="seg-btn" data-cat="Entrées / Apéro">Entrées / Apéro</button>
+            <button class="seg-btn" data-cat="Plats">Plats</button>
+            <button class="seg-btn" data-cat="Desserts">Desserts</button>
+          </div>
+
+          <label class="checkbox-inline">
+            <input type="checkbox" id="eggsIncludeScaled" checked />
+            <span>Afficher aussi les recettes à plus d'œufs adaptables en réduisant les quantités</span>
+          </label>
+        </div>
+      </div>
+
+      <div id="eggsSummary" class="fridge-summary" style="margin-top:1.1rem;"></div>
+      <div id="eggsExactGrid" class="recipes-grid"></div>
+
+      <div id="eggsScaledSection" class="hidden" style="margin-top:1.8rem;">
+        <h3 style="margin-bottom:0.8rem;">🔄 Aussi réalisables en adaptant les proportions à <span id="eggsScaledCountLabel">2</span> œuf(s)</h3>
+        <div id="eggsScaledGrid" class="recipes-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: AVEC CE QUE J'AI (FRIGO / PLACARD) -->
+    <section id="view-fridge" class="view-section hidden">
+      <div class="fridge-layout">
+        <aside class="fridge-panel card">
+          <h2>🧺 Qu'avez-vous sous la main ?</h2>
+          <p class="muted">Cochez vos ingrédients et ajustez vos œufs : l'appli vous montre ce que vous pouvez cuisiner (même en réduisant les quantités) !</p>
+
+          <div class="fridge-block">
+            <label class="field-label">Type de recette souhaité</label>
+            <div class="seg-group" id="fridgeCatGroup">
+              <button class="seg-btn active" data-cat="Tous">Tout</button>
+              <button class="seg-btn" data-cat="Entrées / Apéro">Entrées / Apéro</button>
+              <button class="seg-btn" data-cat="Plats">Plats</button>
+              <button class="seg-btn" data-cat="Desserts">Desserts</button>
+            </div>
+          </div>
+
+          <div class="fridge-block egg-counter-box">
+            <div>
+              <strong>🥚 Nombre d'œufs disponibles</strong>
+              <div class="muted small">Très utile pour adapter les desserts !</div>
+            </div>
+            <div class="stepper">
+              <button type="button" id="fridgeEggMinus">−</button>
+              <span id="fridgeEggVal">3</span>
+              <button type="button" id="fridgeEggPlus">+</button>
+            </div>
+          </div>
+
+          <div class="fridge-block">
+            <div class="row-between">
+              <label class="field-label">Ingrédients disponibles</label>
+              <button type="button" id="fridgePresetAll" class="link-btn">Tout cocher (placard de base)</button>
+            </div>
+            <div id="fridgeChips" class="chips-wrap"></div>
+          </div>
+
+          <div class="fridge-block">
+            <label class="field-label" for="fridgeCustomInput">Ajouter un autre ingrédient</label>
+            <div class="inline-form">
+              <input type="text" id="fridgeCustomInput" placeholder="Ex : fraises, poires, mascarpone..." />
+              <button type="button" id="fridgeCustomAdd" class="btn-secondary">Ajouter</button>
+            </div>
+          </div>
+        </aside>
+
+        <div class="fridge-results">
+          <div id="fridgeSummary" class="fridge-summary"></div>
+          <div id="fridgeMatches" class="recipes-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: GESTION GLOBALE DES INGREDIENTS -->
+    <section id="view-ingredients" class="view-section hidden">
+      <div class="card" style="margin-bottom:1.1rem;">
+        <div class="row-between" style="flex-wrap:wrap; gap:1rem;">
+          <div>
+            <h2>🥕 Dictionnaire des ingrédients</h2>
+            <p class="muted" style="margin:0;">Renommez un ingrédient ou changez son icône pour l'appliquer automatiquement à <strong>toutes les recettes</strong> qui l'utilisent (idéal pour corriger les pluriels ou harmoniser les noms).</p>
+          </div>
+          <button type="button" id="ingApplyAllBtn" class="btn-primary hidden">💾 Tout enregistrer</button>
+        </div>
+
+        <div class="toolbar" style="margin-top:1rem; margin-bottom:0;">
+          <input type="search" id="ingManagerSearch" class="search-input" placeholder="Filtrer un ingrédient..." />
+          <label class="checkbox-inline">
+            <input type="checkbox" id="ingVariantsOnly" />
+            <span>Afficher uniquement les variantes proches (singulier / pluriel / proches)</span>
+          </label>
+          <span class="meta-pill" id="ingTotalCount">0 ingrédients</span>
+        </div>
+      </div>
+
+      <div id="ingEmojiPalette" class="ing-emoji-palette hidden"></div>
+      <div id="ingManagerList" class="ing-manager-list"></div>
+    </section>
+
+    <!-- TAB 6: IMPORTER / CREER -->
+    <section id="view-import" class="view-section hidden">
+      <div class="import-grid">
+        <div class="card import-card">
+          <h3>🌐 Importer depuis un lien web</h3>
+          <p class="muted">Collez l'adresse d'une recette (Marmiton, 750g, blog...) : les ingrédients, temps et étapes sont extraits automatiquement.</p>
+          <div class="stack-form">
+            <input type="url" id="importUrlInput" placeholder="https://www.marmiton.org/recettes/..." />
+            <button type="button" id="importUrlBtn" class="btn-primary">Récupérer la recette</button>
+          </div>
+          <div id="importUrlStatus" class="status-msg"></div>
+        </div>
+
+        <div class="card import-card">
+          <h3>📄 Importer un fichier Word (.docx/.doc), PDF ou Texte</h3>
+          <p class="muted">Idéal pour retrouver votre Fraisier ou ajouter une nouvelle fiche familiale.</p>
+          <label class="dropzone" for="importFileInput">
+            <span>📎 Cliquez ou glissez un fichier (.docx, .doc, .pdf, .txt)</span>
+            <input type="file" id="importFileInput" accept=".docx,.doc,.pdf,.txt,.md" class="hidden" />
+          </label>
+          <div id="importFileStatus" class="status-msg"></div>
+        </div>
+
+        <div class="card import-card">
+          <h3>✍️ Créer une fiche vierge ou coller un texte</h3>
+          <p class="muted">Saisissez directement une recette de famille ou collez un copier-coller.</p>
+          <textarea id="importPasteArea" rows="5" placeholder="Ex :&#10;Fraisier de famille&#10;Ingrédients :&#10;4 œufs&#10;120 g de sucre&#10;500 g de fraises..."></textarea>
+          <div class="row-gap">
+            <button type="button" id="importPasteBtn" class="btn-primary">Mettre en forme ce texte</button>
+            <button type="button" id="newBlankBtn" class="btn-secondary">Fiche vierge</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL FICHE RECETTE (LECTURE + EDITION) -->
+  <div id="recipeModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card recipe-modal">
+      <div class="modal-close-sticky">
+        <button class="modal-close" id="closeRecipeModal" aria-label="Fermer">✕</button>
+      </div>
+      <div id="recipeModalBody"></div>
+    </div>
+  </div>
+
+  <!-- MODAL PARTAGE / NOTIFICATION -->
+  <div id="shareModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card small-modal">
+      <button class="modal-close" id="closeShareModal" aria-label="Fermer">✕</button>
+      <h3>🔔 Partager cette recette</h3>
+      <p id="shareRecipeTitle" class="muted"></p>
+      <div class="stack-form">
+        <label class="field-label">Envoyer une notification à :</label>
+        <div id="shareRecipients" class="checkbox-list"></div>
+        <label class="field-label" for="shareMessage">Petit mot (optionnel)</label>
+        <textarea id="shareMessage" rows="3" placeholder="Ex : Regarde cette recette, je la fais ce week-end !"></textarea>
+        <button type="button" id="sendShareBtn" class="btn-primary">Envoyer la notification</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DRAWER NOTIFICATIONS -->
+  <div id="notifModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card small-modal">
+      <button class="modal-close" id="closeNotifModal" aria-label="Fermer">✕</button>
+      <h3>🔔 Notifications de la famille</h3>
+      <div class="card" style="background:var(--bg); padding:0.75rem; margin:0.65rem 0;">
+        <div class="row-between" style="flex-wrap:wrap; gap:0.5rem;">
+          <span class="small"><b>📲 Notifications téléphone / tablette</b></span>
+          <button type="button" id="enablePushBtn" class="btn-secondary" style="padding:0.35rem 0.7rem; font-size:0.8rem;">Activer sur cet appareil</button>
+        </div>
+        <div id="pushStatusMsg" class="muted small" style="margin-top:0.35rem;"></div>
+      </div>
+      <div id="notifList" class="notif-list"></div>
+    </div>
+  </div>
+
+  <!-- MODAL PROFIL (AJOUT / PERSONNALISATION) -->
+  <div id="profileModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card small-modal">
+      <button class="modal-close" id="closeProfileModal" aria-label="Fermer">✕</button>
+      <h3 id="profileModalTitle">👤 Ajouter un membre de la famille</h3>
+      <div class="stack-form">
+        <div class="profile-preview-row">
+          <div id="profileModalPreview" class="profile-preview-circle">🍰</div>
+          <div class="stack-form" style="margin-top:0; flex:1;">
+            <label class="btn-secondary" style="justify-content:center; cursor:pointer;">
+              📷 Choisir une photo (téléphone / PC)
+              <input type="file" id="profilePhotoInput" accept="image/*" class="hidden" />
+            </label>
+            <button type="button" id="profileClearPhotoBtn" class="link-btn hidden" style="text-align:left;">↩️ Revenir à une icône emoji</button>
+          </div>
+        </div>
+
+        <label class="field-label" for="newProfileName">Prénom ou foyer</label>
+        <input type="text" id="newProfileName" placeholder="Ex : Tante Sophie, Mamie..." />
+
+        <label class="field-label">Ou choisir une icône</label>
+        <div class="emoji-picker" id="profileEmojiPicker" style="flex-wrap:wrap;">
+          <button type="button" class="emoji-opt" data-emoji="👩‍🍳">👩‍🍳</button>
+          <button type="button" class="emoji-opt" data-emoji="🏡">🏡</button>
+          <button type="button" class="emoji-opt" data-emoji="✨">✨</button>
+          <button type="button" class="emoji-opt" data-emoji="🌸">🌸</button>
+          <button type="button" class="emoji-opt active" data-emoji="🍰">🍰</button>
+          <button type="button" class="emoji-opt" data-emoji="🥐">🥐</button>
+          <button type="button" class="emoji-opt" data-emoji="🌻">🌻</button>
+          <button type="button" class="emoji-opt" data-emoji="👨‍🍳">👨‍🍳</button>
+          <button type="button" class="emoji-opt" data-emoji="🍷">🍷</button>
+          <button type="button" class="emoji-opt" data-emoji="🍓">🍓</button>
+        </div>
+        <button type="button" id="saveNewProfileBtn" class="btn-primary">Enregistrer le profil</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CONFIRMATION MODIFICATIONS NON SAUVEGARDEES -->
+  <div id="unsavedModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" style="z-index: 150;">
+    <div class="modal-card small-modal">
+      <h3>⚠️ Modifications non enregistrées</h3>
+      <p class="muted">Vous avez modifié cette recette. Que souhaitez-vous faire avant de quitter l'édition ?</p>
+      <div class="stack-form" style="margin-top:1rem;">
+        <button type="button" id="unsavedSaveExitBtn" class="btn-primary" style="justify-content:center;">💾 Sauvegarder et quitter</button>
+        <button type="button" id="unsavedDiscardExitBtn" class="btn-secondary" style="justify-content:center;">🗑️ Quitter sans sauvegarder</button>
+        <button type="button" id="unsavedCancelBtn" class="btn-ghost" style="justify-content:center;">↩️ Annuler (continuer l'édition)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CENTRAGE PHOTO -->
+  <div id="photoCropModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" style="z-index: 160;">
+    <div class="modal-card crop-modal">
+      <button class="modal-close" id="closePhotoCropModal" aria-label="Fermer">✕</button>
+      <h3>🎯 Recadrer et centrer la photo</h3>
+      <p class="muted small">Glissez la photo pour la centrer et ajustez le zoom : l'aperçu ci-dessous correspond exactement à ce qui sera affiché sur la fiche et la carte.</p>
+
+      <div class="crop-preview-box" id="cropPreviewBox">
+        <canvas id="cropCanvas" width="640" height="360"></canvas>
+        <span class="crop-guide-badge" id="cropPosLabel">Zoom 100%</span>
+      </div>
+
+      <div class="crop-presets">
+        <button type="button" class="btn-secondary" data-crop-preset="0,1">⬆️ Haut</button>
+        <button type="button" class="btn-secondary" data-crop-preset="0,0">⏺️ Centre</button>
+        <button type="button" class="btn-secondary" data-crop-preset="0,-1">⬇️ Bas</button>
+        <button type="button" class="btn-secondary" data-crop-preset="1,0">⬅️ Gauche</button>
+        <button type="button" class="btn-secondary" data-crop-preset="-1,0">➡️ Droite</button>
+      </div>
+
+      <div class="crop-sliders">
+        <label class="crop-slider-row">
+          <span>Zoom</span>
+          <input type="range" id="cropRangeZoom" min="100" max="250" value="100" />
+          <b id="cropValZoom">100%</b>
+        </label>
+        <label class="crop-slider-row">
+          <span>Horizontal</span>
+          <input type="range" id="cropRangeX" min="-100" max="100" value="0" />
+          <b id="cropValX">0%</b>
+        </label>
+        <label class="crop-slider-row">
+          <span>Vertical</span>
+          <input type="range" id="cropRangeY" min="-100" max="100" value="0" />
+          <b id="cropValY">0%</b>
+        </label>
+      </div>
+
+      <div class="row-gap" style="margin-top:1rem; justify-content:flex-end;">
+        <button type="button" class="btn-secondary" id="cropCancelBtn">Annuler</button>
+        <button type="button" class="btn-primary" id="cropSaveBtn">💾 Enregistrer ce cadrage</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CODE FAMILIAL (VERROUILLAGE) -->
+  <div id="pinLockModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" style="z-index: 250;">
+    <div class="modal-card small-modal" style="text-align:center;">
+      <img src="/assets/icons/icon-192.png" alt="Recettes en Famille" style="width:76px;height:76px;border-radius:18px;margin-bottom:0.6rem;" />
+      <h3>🔒 Accès Famille</h3>
+      <p class="muted small">Entrez le code secret familial pour accéder aux recettes partagées.</p>
+      <div class="stack-form">
+        <input type="password" inputmode="numeric" id="pinUnlockInput" placeholder="Code familial..." style="text-align:center; font-size:1.15rem; letter-spacing:0.2em;" />
+        <div id="pinUnlockError" class="small" style="color:#b42318; font-weight:600;"></div>
+        <button type="button" id="pinUnlockBtn" class="btn-primary" style="justify-content:center;">Déverrouiller</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PARAMETRES CODE FAMILIAL -->
+  <div id="pinSettingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" style="z-index: 170;">
+    <div class="modal-card small-modal">
+      <button class="modal-close" id="closePinSettingsModal" aria-label="Fermer">✕</button>
+      <h3>🔒 Code secret familial</h3>
+      <p class="muted small">Protégez votre carnet lorsque l'application est hébergée sur Internet. Laissez vide pour désactiver le code.</p>
+      <div class="stack-form">
+        <label class="field-label" for="pinNewInput">Nouveau code secret (ex : 4 chiffres)</label>
+        <input type="password" inputmode="numeric" id="pinNewInput" placeholder="Ex : 2026 (ou vide pour désactiver)" />
+        <div id="pinSettingsStatus" class="small muted"></div>
+        <button type="button" id="pinSaveBtn" class="btn-primary">💾 Enregistrer le code</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
