@@ -299,6 +299,7 @@ function recipeCardHTML(r, opts = {}) {
   const cookBadge = r.cookMinutes > 0 ? `<span class="meta-pill">🔥 ${formatDuration(r.cookMinutes)}</span>` : '';
   const notaCount = (r.familyNotes || []).length;
   const notaBadge = notaCount > 0 ? `<span class="meta-pill">💬 ${notaCount}</span>` : '';
+  const variantBadge = r.parentId ? `<span class="meta-pill" style="background:#e6f3eb;color:#2f6b47;">🌿 Variante</span>` : '';
   const labelsHtml = (r.labels || []).length
     ? `<div class="card-labels">${r.labels.map((l) => `<span class="tag-chip">🏷️ ${esc(l)}</span>`).join('')}</div>`
     : '';
@@ -315,6 +316,7 @@ function recipeCardHTML(r, opts = {}) {
         <h3 class="card-title">${esc(r.title)}</h3>
         ${labelsHtml}
         <div class="card-meta">
+          ${variantBadge}
           ${eggBadge}
           ${cookBadge}
           ${restBadge}
@@ -647,6 +649,25 @@ function renderIngredientsView() {
   };
 }
 
+async function createRecipeVariant(source) {
+  const prof = activeProfile();
+  const copy = JSON.parse(JSON.stringify(source));
+  const shortName = prof.name.replace(/\s*\(Moi\)\s*/i, '').trim() || prof.name;
+  const baseTitle = (source.parentTitle || source.title).replace(/\s*\(variante de [^)]+\)\s*$/i, '').trim();
+  copy.id = `var-${Date.now()}`;
+  copy.title = `${baseTitle} (variante de ${shortName})`;
+  copy.authorId = prof.id;
+  copy.parentId = source.parentId || source.id;
+  copy.parentTitle = source.parentTitle || source.title;
+  copy.familyNotes = [];
+  state.recipes.unshift(copy);
+  if (!prof.savedIds.includes(copy.id)) prof.savedIds.push(copy.id);
+  await persistState();
+  renderAll();
+  openRecipeModal(copy.id, 1, true);
+  showToast('🌿 Variante créée ! Ajustez vos quantités et enregistrez.');
+}
+
 // RECIPE MODAL (VIEW + EDIT)
 function openRecipeModal(recipeId, initialScale = 1, startInEdit = false) {
   ui.activeRecipeId = recipeId;
@@ -716,12 +737,24 @@ function renderRecipeModal() {
             </select>
           </label>
           ${r.sourceFile ? `<span class="meta-pill">📄 ${esc(r.sourceFile)}</span>` : ''}
+          ${r.parentId ? `<button type="button" class="meta-pill" id="modalParentLink" style="background:#e6f3eb;color:#2f6b47;border:1px solid #b9dec8;cursor:pointer;">🌿 Variante de : ${esc(r.parentTitle || 'l’originale')}</button>` : ''}
           <h2 style="margin-top:0.5rem;">${esc(r.title)}</h2>
         </div>
         <div class="row-gap">
           <button type="button" class="btn-sage" id="modalToggleSave">${isSaved ? '✓ Dans mon carnet' : '+ Ajouter chez moi'}</button>
+          <button type="button" class="btn-secondary" id="modalDuplicateBtn" title="Dupliquer cette recette pour créer une variante personnelle">📋 Variante</button>
           <button type="button" class="btn-secondary" id="modalEditBtn">✏️ Modifier</button>
           <button type="button" class="btn-primary" id="modalShareBtn">🔔 Partager</button>
+        </div>
+      </div>
+
+      <div id="variantPromptBanner" class="hidden" style="background:#f2faf5;border:1px solid #b9dec8;border-radius:14px;padding:0.9rem 1.1rem;margin-bottom:1rem;">
+        <strong>🌿 C'est la fiche de ${esc(author.name)} : voulez-vous créer votre propre variante ?</strong>
+        <p class="muted small" style="margin:0.25rem 0 0.7rem;">En créant une variante dans votre carnet, la recette originale reste intacte pour toute la famille.</p>
+        <div class="row-gap" style="margin-top:0;">
+          <button type="button" class="btn-primary" id="promptCreateVariantBtn">🌿 Créer ma variante</button>
+          <button type="button" class="btn-secondary" id="promptEditOriginalBtn">✏️ Modifier l'originale pour tous</button>
+          <button type="button" class="btn-ghost" id="promptCancelVariantBtn">Annuler</button>
         </div>
       </div>
 
@@ -838,10 +871,38 @@ function renderRecipeModal() {
     renderAll();
     showToast(`👤 Fiche attribuée à ${profileById(r.authorId).name}`);
   };
+  if ($('#modalParentLink')) {
+    $('#modalParentLink').onclick = () => {
+      if (state.recipes.some((x) => x.id === r.parentId)) {
+        openRecipeModal(r.parentId, 1, false);
+      } else {
+        showToast("La recette d'origine n'est plus dans la bibliothèque.");
+      }
+    };
+  }
+  $('#modalDuplicateBtn').onclick = () => createRecipeVariant(r);
   $('#modalEditBtn').onclick = () => {
+    if (ui.tab === 'my-book' && r.authorId !== state.activeProfileId) {
+      $('#variantPromptBanner').classList.remove('hidden');
+      return;
+    }
     ui.editMode = true;
     renderRecipeModal();
   };
+  if ($('#promptCreateVariantBtn')) {
+    $('#promptCreateVariantBtn').onclick = () => createRecipeVariant(r);
+  }
+  if ($('#promptEditOriginalBtn')) {
+    $('#promptEditOriginalBtn').onclick = () => {
+      ui.editMode = true;
+      renderRecipeModal();
+    };
+  }
+  if ($('#promptCancelVariantBtn')) {
+    $('#promptCancelVariantBtn').onclick = () => {
+      $('#variantPromptBanner').classList.add('hidden');
+    };
+  }
   $('#modalShareBtn').onclick = () => openShareModal(r.id);
 
   $('#scaleServMinus').onclick = () => {
