@@ -1699,10 +1699,160 @@ $('#importUrlBtn').onclick = async () => {
   await addDraftAndEdit(data.recipe);
 };
 
+const AI_RECIPE_PROMPT = `Convertis la ou les recettes ci-jointes (photo, livre, note manuscrite, lien ou texte) au format JSON exact suivant pour mon application "Recettes en Famille".
+
+Règles strictes :
+- Réponds UNIQUEMENT avec du JSON valide (sans texte avant ni après).
+- S'il y a plusieurs recettes, renvoie un tableau JSON [ { ... }, { ... } ].
+- Corrige les fautes d'orthographe et de frappe.
+- "category" doit être EXACTEMENT l'une de ces 3 valeurs : "Entrées / Apéro", "Plats" ou "Desserts".
+- "baseEggs" est le nombre entier d'œufs entiers nécessaires au total (0 si sans œuf ; ex : 3 blancs + 3 jaunes -> 3 ; 2 entiers + 2 jaunes -> 4).
+- "prepMinutes", "restMinutes" et "cookMinutes" sont des nombres entiers en minutes (0 si non applicable).
+- Chaque ingrédient a : "group" (section), "name", "qty" (nombre), "unit", "icon" (1 emoji), "isEgg" (true/false).
+- "equipment" liste le matériel spécifique (ex : "Moules à cannelés", "Cercle à pâtisserie 20 cm", "Batteur électrique").
+- "labels" peut contenir des étiquettes parmi : "Une tuerie", "À tester", "Classique famille", "Rapide", "Sans cuisson", "Festif".
+
+Modèle JSON à respecter :
+{
+  "title": "Fraisier de famille",
+  "category": "Desserts",
+  "emoji": "🍓",
+  "baseServings": 6,
+  "servingsUnit": "parts",
+  "baseEggs": 4,
+  "eggLabel": "œufs",
+  "prepMinutes": 35,
+  "restMinutes": 180,
+  "cookMinutes": 20,
+  "equipment": ["Cercle à pâtisserie 20 cm", "Batteur électrique"],
+  "ingredients": [
+    { "group": "Génoise", "name": "Œufs", "qty": 4, "unit": "pièces", "icon": "🥚", "isEgg": true },
+    { "group": "Génoise", "name": "Sucre", "qty": 120, "unit": "g", "icon": "🍚", "isEgg": false },
+    { "group": "Génoise", "name": "Farine", "qty": 120, "unit": "g", "icon": "🌾", "isEgg": false },
+    { "group": "Garniture", "name": "Fraises", "qty": 500, "unit": "g", "icon": "🍓", "isEgg": false }
+  ],
+  "steps": [
+    "Préchauffer le four à 180°C.",
+    "Battre les œufs et le sucre puis incorporer la farine délicatement.",
+    "Cuire 20 minutes à 180°C."
+  ],
+  "notes": "Se prépare idéalement la veille.",
+  "labels": ["À tester", "Festif"]
+}`;
+
+function normalizeImportedRecipe(raw, sourceLabel = 'Import JSON IA') {
+  const validCats = ['Entrées / Apéro', 'Plats', 'Desserts'];
+  const cat = validCats.includes(raw.category) ? raw.category : 'Desserts';
+  const ings = Array.isArray(raw.ingredients) && raw.ingredients.length
+    ? raw.ingredients.map((i) => {
+        const name = String(i.name || '').trim();
+        const isEgg = Boolean(i.isEgg || /oeuf|œuf|blanc.*oeuf|jaune.*oeuf/i.test(name));
+        return {
+          group: String(i.group || 'Ingrédients').trim(),
+          name,
+          key: i.key || guessKeyClient(name),
+          qty: Number(i.qty) || 0,
+          unit: String(i.unit || 'pièce').trim(),
+          icon: String(i.icon || '🥄').trim(),
+          isEgg
+        };
+      }).filter((x) => x.name)
+    : [{ group: 'Ingrédients', name: 'À compléter', key: 'autre', qty: 1, unit: 'pièce', icon: '🥄', isEgg: false }];
+
+  const labels = Array.isArray(raw.labels) ? raw.labels.map((l) => String(l).trim()).filter(Boolean) : ['À tester'];
+  for (const l of labels) {
+    if (!state.labels) state.labels = [];
+    if (!state.labels.includes(l)) state.labels.push(l);
+  }
+
+  return {
+    id: `rec-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+    title: String(raw.title || 'Recette importée').trim(),
+    category: cat,
+    authorId: state.activeProfileId,
+    sourceFile: String(raw.sourceFile || sourceLabel),
+    photo: '',
+    emoji: String(raw.emoji || '🍽️'),
+    baseServings: Math.max(1, Number(raw.baseServings) || 4),
+    servingsUnit: String(raw.servingsUnit || 'personnes'),
+    baseEggs: Math.max(0, Number(raw.baseEggs) || 0),
+    eggLabel: String(raw.eggLabel || (raw.baseEggs > 0 ? 'œufs' : '')),
+    prepMinutes: Math.max(0, Number(raw.prepMinutes) || 0),
+    restMinutes: Math.max(0, Number(raw.restMinutes) || 0),
+    cookMinutes: Math.max(0, Number(raw.cookMinutes) || 0),
+    equipment: Array.isArray(raw.equipment) ? raw.equipment.map((e) => String(e).trim()).filter(Boolean) : [],
+    ingredients: ings,
+    steps: Array.isArray(raw.steps) && raw.steps.length ? raw.steps.map((s) => String(s).trim()).filter(Boolean) : ['Suivre la préparation.'],
+    notes: String(raw.notes || '').trim(),
+    labels,
+    familyNotes: []
+  };
+}
+
+async function importFromJsonText(rawText, sourceLabel = 'Import JSON IA') {
+  const cleaned = rawText.trim()
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/, '')
+    .trim();
+  const parsed = JSON.parse(cleaned);
+  const items = Array.isArray(parsed) ? parsed : [parsed];
+  const valid = items.filter((x) => x && typeof x === 'object' && (x.title || x.ingredients));
+  if (!valid.length) throw new Error('Aucune recette valide trouvée dans ce JSON.');
+
+  if (valid.length === 1) {
+    await addDraftAndEdit(normalizeImportedRecipe(valid[0], sourceLabel));
+    return 1;
+  }
+
+  const prof = activeProfile();
+  for (const item of valid) {
+    const rec = normalizeImportedRecipe(item, sourceLabel);
+    state.recipes.unshift(rec);
+    if (!prof.savedIds.includes(rec.id)) prof.savedIds.push(rec.id);
+  }
+  await persistState();
+  ui.tab = 'my-book';
+  ui.category = 'Tous';
+  renderAll();
+  showToast(`✅ ${valid.length} recettes importées avec succès !`);
+  return valid.length;
+}
+
+$('#copyAiPromptBtn').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(AI_RECIPE_PROMPT);
+    $('#aiPromptStatus').textContent = '✅ Trame copiée ! Collez-la dans ChatGPT, Gemini ou Claude avec votre recette.';
+  } catch (_) {
+    $('#importPasteArea').value = AI_RECIPE_PROMPT;
+    $('#aiPromptStatus').textContent = 'ℹ️ Trame affichée dans la zone de texte à droite (Ctrl+A puis Ctrl+C).';
+  }
+};
+
+$('#downloadAiPromptBtn').onclick = () => {
+  const blob = new Blob([AI_RECIPE_PROMPT], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'trame_ia_recettes_en_famille.txt';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  $('#aiPromptStatus').textContent = '✅ Fichier téléchargé — prêt à partager par message ou mail !';
+};
+
 $('#importFileInput').onchange = async (e) => {
   const file = e.target.files[0];
   if (!file) return;
   $('#importFileStatus').textContent = `⏳ Lecture de ${file.name}...`;
+  if (file.name.toLowerCase().endsWith('.json')) {
+    const text = await file.text();
+    try {
+      const count = await importFromJsonText(text, file.name);
+      $('#importFileStatus').textContent = `✅ ${count} recette(s) importée(s) depuis ${file.name} !`;
+    } catch (err) {
+      $('#importFileStatus').textContent = `❌ JSON invalide : ${err.message}`;
+    }
+    e.target.value = '';
+    return;
+  }
   const reader = new FileReader();
   reader.onload = async () => {
     const b64 = String(reader.result).split(',')[1];
@@ -1720,11 +1870,22 @@ $('#importFileInput').onchange = async (e) => {
     await addDraftAndEdit(data.recipe);
   };
   reader.readAsDataURL(file);
+  e.target.value = '';
 };
 
 $('#importPasteBtn').onclick = async () => {
   const txt = $('#importPasteArea').value.trim();
   if (!txt) return;
+  if (txt.startsWith('{') || txt.startsWith('[') || txt.startsWith('```')) {
+    try {
+      await importFromJsonText(txt, 'Texte JSON collé');
+      $('#importPasteArea').value = '';
+      return;
+    } catch (err) {
+      showToast(`❌ JSON invalide : ${err.message}`);
+      return;
+    }
+  }
   const b64 = btoa(unescape(encodeURIComponent(txt)));
   const res = await apiFetch('/api/import-file', {
     method: 'POST',

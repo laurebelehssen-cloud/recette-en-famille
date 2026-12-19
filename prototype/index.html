@@ -218,21 +218,31 @@
         </div>
 
         <div class="card import-card">
-          <h3>📄 Importer un fichier Word (.docx/.doc), PDF ou Texte</h3>
-          <p class="muted">Idéal pour retrouver votre Fraisier ou ajouter une nouvelle fiche familiale.</p>
+          <h3>🤖 Trame pour une IA (photos, livres…)</h3>
+          <p class="muted">Envoyez cette trame à ChatGPT, Gemini ou Claude avec une photo ou un texte de recette, puis importez ou collez le JSON généré !</p>
+          <div class="stack-form">
+            <button type="button" id="copyAiPromptBtn" class="btn-primary">📋 Copier la trame pour une IA</button>
+            <button type="button" id="downloadAiPromptBtn" class="btn-secondary">⬇️ Télécharger la trame (.txt)</button>
+          </div>
+          <div id="aiPromptStatus" class="status-msg"></div>
+        </div>
+
+        <div class="card import-card">
+          <h3>📄 Importer un fichier (.json, Word, PDF, Texte)</h3>
+          <p class="muted">Importez directement un fichier <b>.json</b> généré par une IA, ou un document Word/PDF/Texte.</p>
           <label class="dropzone" for="importFileInput">
-            <span>📎 Cliquez ou glissez un fichier (.docx, .doc, .pdf, .txt)</span>
-            <input type="file" id="importFileInput" accept=".docx,.doc,.pdf,.txt,.md" class="hidden" />
+            <span>📎 Cliquez ou glissez un fichier (.json, .docx, .doc, .pdf, .txt)</span>
+            <input type="file" id="importFileInput" accept=".json,.docx,.doc,.pdf,.txt,.md" class="hidden" />
           </label>
           <div id="importFileStatus" class="status-msg"></div>
         </div>
 
         <div class="card import-card">
-          <h3>✍️ Créer une fiche vierge ou coller un texte</h3>
-          <p class="muted">Saisissez directement une recette de famille ou collez un copier-coller.</p>
-          <textarea id="importPasteArea" rows="5" placeholder="Ex :&#10;Fraisier de famille&#10;Ingrédients :&#10;4 œufs&#10;120 g de sucre&#10;500 g de fraises..."></textarea>
+          <h3>✍️ Coller un JSON d'IA, un texte ou fiche vierge</h3>
+          <p class="muted">Collez directement le <b>JSON renvoyé par l'IA</b> (1 ou plusieurs recettes !), un texte libre, ou créez une fiche vierge.</p>
+          <textarea id="importPasteArea" rows="5" placeholder="Collez ici le JSON généré par ChatGPT/Gemini/Claude&#10;OU un texte libre de recette..."></textarea>
           <div class="row-gap">
-            <button type="button" id="importPasteBtn" class="btn-primary">Mettre en forme ce texte</button>
+            <button type="button" id="importPasteBtn" class="btn-primary">Importer / Mettre en forme</button>
             <button type="button" id="newBlankBtn" class="btn-secondary">Fiche vierge</button>
           </div>
         </div>
