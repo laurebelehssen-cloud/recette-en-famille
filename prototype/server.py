@@ -6,6 +6,7 @@ import mimetypes
 import os
 import re
 import time
+import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
 import zipfile
@@ -43,8 +44,17 @@ def _sb_request(method, path, body_bytes=None, content_type="application/json", 
     if extra_headers:
         headers.update(extra_headers)
     req = urllib.request.Request(f"{SUPABASE_URL}{path}", data=body_bytes, headers=headers, method=method)
-    with urllib.request.urlopen(req, timeout=15) as resp:
-        return resp.read()
+    try:
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            return resp.read()
+    except urllib.error.HTTPError as exc:
+        detail = ""
+        try:
+            detail = exc.read().decode("utf-8", errors="replace")[:400]
+        except Exception:
+            pass
+        print(f"SUPABASE ERROR {exc.code} on {method} {path}: {detail}", flush=True)
+        raise RuntimeError(f"Supabase {exc.code} sur {method} {path}: {detail}") from exc
 
 
 def sb_get_doc(doc_id):
@@ -84,39 +94,39 @@ except ImportError:
     PUSH_AVAILABLE = False
 
 ICON_RULES = [
-    ("oeuf", "ðŸ¥š"), ("Å“uf", "ðŸ¥š"), ("blanc", "ðŸ¥š"), ("jaune", "ðŸ¥š"),
-    ("chocolat", "ðŸ«"), ("cacao", "ðŸ«"), ("pralin", "ðŸ«"),
-    ("beurre", "ðŸ§ˆ"),
-    ("farine", "ðŸŒ¾"), ("maizena", "ðŸŒ½"), ("maÃ¯zena", "ðŸŒ½"),
-    ("sucre", "ðŸš"), ("cassonade", "ðŸš"), ("miel", "ðŸ¯"), ("sirop", "ðŸ"),
-    ("lait", "ðŸ¥›"), ("crÃ¨me", "ðŸ¥›"), ("creme", "ðŸ¥›"), ("mascarpone", "ðŸ§€"), ("fromage", "ðŸ§€"),
-    ("amande", "ðŸŒ°"), ("noisette", "ðŸŒ°"), ("noix", "ðŸŒ°"), ("cacahu", "ðŸ¥œ"), ("arachide", "ðŸ¥œ"),
-    ("fraise", "ðŸ“"), ("poire", "ðŸ"), ("pomme de terre", "ðŸ¥”"), ("pomme", "ðŸŽ"),
-    ("carotte", "ðŸ¥•"), ("oignon", "ðŸ§…"), ("poireau", "ðŸ¥¬"), ("navet", "ðŸ¥¬"),
-    ("crevette", "ðŸ¤"), ("poulet", "ðŸ—"), ("lard", "ðŸ¥“"), ("jambon", "ðŸ¥“"),
-    ("levure", "âœ¨"), ("vanille", "ðŸŒ¿"), ("rhum", "ðŸ¥ƒ"), ("sel", "ðŸ§‚"), ("poivre", "ðŸ§‚"),
-    ("huile", "ðŸŒ»"), ("eau", "ðŸ’§"), ("biscuit", "ðŸª"), ("pÃ¢te", "ðŸ¥§"), ("pate", "ðŸ¥§"),
+    ("oeuf", "🥚"), ("œuf", "🥚"), ("blanc", "🥚"), ("jaune", "🥚"),
+    ("chocolat", "🍫"), ("cacao", "🍫"), ("pralin", "🍫"),
+    ("beurre", "🧈"),
+    ("farine", "🌾"), ("maizena", "🌽"), ("maïzena", "🌽"),
+    ("sucre", "🍚"), ("cassonade", "🍚"), ("miel", "🍯"), ("sirop", "🍁"),
+    ("lait", "🥛"), ("crème", "🥛"), ("creme", "🥛"), ("mascarpone", "🧀"), ("fromage", "🧀"),
+    ("amande", "🌰"), ("noisette", "🌰"), ("noix", "🌰"), ("cacahu", "🥜"), ("arachide", "🥜"),
+    ("fraise", "🍓"), ("poire", "🍐"), ("pomme de terre", "🥔"), ("pomme", "🍎"),
+    ("carotte", "🥕"), ("oignon", "🧅"), ("poireau", "🥬"), ("navet", "🥬"),
+    ("crevette", "🍤"), ("poulet", "🍗"), ("lard", "🥓"), ("jambon", "🥓"),
+    ("levure", "✨"), ("vanille", "🌿"), ("rhum", "🥃"), ("sel", "🧂"), ("poivre", "🧂"),
+    ("huile", "🌻"), ("eau", "💧"), ("biscuit", "🍪"), ("pâte", "🥧"), ("pate", "🥧"),
 ]
 
 EQUIPMENT_KEYWORDS = [
-    ("moule Ã  cannelÃ©", "Moules Ã  cannelÃ©s"),
-    ("moule Ã  mini", "Moules mini-formats"),
+    ("moule à cannelé", "Moules à cannelés"),
+    ("moule à mini", "Moules mini-formats"),
     ("moule en silicone", "Moule en silicone"),
-    ("moule Ã  tarte", "Moule Ã  tarte"),
+    ("moule à tarte", "Moule à tarte"),
     ("moule", "Moule"),
-    ("cercle", "Cercle Ã  pÃ¢tisserie"),
-    ("batteur", "Batteur Ã©lectrique"),
-    ("robot", "Robot pÃ¢tissier"),
+    ("cercle", "Cercle à pâtisserie"),
+    ("batteur", "Batteur électrique"),
+    ("robot", "Robot pâtissier"),
     ("mixeur", "Mixeur"),
     ("maryse", "Maryse / spatule"),
     ("spatule", "Spatule"),
     ("fait-tout", "Grand fait-tout"),
     ("casserole", "Casserole"),
     ("bain-marie", "Bain-marie"),
-    ("papier parchemin", "Papier sulfurisÃ©"),
-    ("papier sulfurisÃ©", "Papier sulfurisÃ©"),
-    ("emporte-piÃ¨ce", "Emporte-piÃ¨ces"),
-    ("rouleau", "Rouleau Ã  pÃ¢tisserie"),
+    ("papier parchemin", "Papier sulfurisé"),
+    ("papier sulfurisé", "Papier sulfurisé"),
+    ("emporte-pièce", "Emporte-pièces"),
+    ("rouleau", "Rouleau à pâtisserie"),
 ]
 
 
@@ -143,7 +153,7 @@ def load_state():
     seed_by_id = {r["id"]: r for r in seed.get("recipes", [])}
     changed = False
     if "labels" not in data:
-        data["labels"] = list(seed.get("labels", ["Une tuerie", "Ã€ tester", "Classique famille", "Rapide", "Sans cuisson", "Festif"]))
+        data["labels"] = list(seed.get("labels", ["Une tuerie", "À tester", "Classique famille", "Rapide", "Sans cuisson", "Festif"]))
         changed = True
     for r in data.get("recipes", []):
         srec = seed_by_id.get(r.get("id"), {})
@@ -171,19 +181,19 @@ def guess_icon(name):
     for kw, icon in ICON_RULES:
         if kw in low:
             return icon
-    return "ðŸ¥„"
+    return "🥄"
 
 
 def guess_key(name):
     low = name.lower()
     for key, kws in [
-        ("oeuf", ["oeuf", "Å“uf"]),
+        ("oeuf", ["oeuf", "œuf"]),
         ("chocolat_noir", ["chocolat", "cacao"]),
         ("beurre", ["beurre"]),
         ("farine", ["farine"]),
         ("sucre", ["sucre"]),
         ("lait", ["lait"]),
-        ("creme_liquide", ["crÃ¨me", "creme"]),
+        ("creme_liquide", ["crème", "creme"]),
         ("poudre_amande", ["amande"]),
         ("fraise", ["fraise"]),
         ("poire", ["poire"]),
@@ -197,23 +207,23 @@ def guess_key(name):
 
 
 def parse_ingredient_line(line):
-    clean = re.sub(r"^[-â€¢*\d.)\s]+", "", line).strip()
+    clean = re.sub(r"^[-•*\d.)\s]+", "", line).strip()
     m = re.match(
-        r"^(\d+(?:[.,]\d+)?)\s*(kg|g|mg|cl|ml|l|c\.?\s*Ã \s*s\.?|c\.?\s*Ã \s*c\.?|cuillÃ¨res?\s*Ã \s*soupe|cuillÃ¨res?\s*Ã \s*cafÃ©|sachets?|paquets?|piÃ¨ces?|blancs?|jaunes?|tasses?|verres?)?\s*(?:de\s+|d'|dâ€™)?(.+)$",
+        r"^(\d+(?:[.,]\d+)?)\s*(kg|g|mg|cl|ml|l|c\.?\s*à\s*s\.?|c\.?\s*à\s*c\.?|cuillères?\s*à\s*soupe|cuillères?\s*à\s*café|sachets?|paquets?|pièces?|blancs?|jaunes?|tasses?|verres?)?\s*(?:de\s+|d'|d’)?(.+)$",
         clean,
         re.IGNORECASE,
     )
     if m:
         qty = float(m.group(1).replace(",", "."))
-        unit = (m.group(2) or "piÃ¨ce").strip()
+        unit = (m.group(2) or "pièce").strip()
         name = m.group(3).strip().capitalize()
     else:
         qty = 1
         unit = "q.s."
         name = clean.capitalize()
-    is_egg = any(w in name.lower() or w in unit.lower() for w in ["oeuf", "Å“uf", "blancs d", "jaunes d"])
+    is_egg = any(w in name.lower() or w in unit.lower() for w in ["oeuf", "œuf", "blancs d", "jaunes d"])
     return {
-        "group": "IngrÃ©dients",
+        "group": "Ingrédients",
         "name": name,
         "key": guess_key(name),
         "qty": int(qty) if qty == int(qty) else qty,
@@ -240,7 +250,7 @@ def parse_iso_duration(val):
     return (int(h.group(1)) * 60 if h else 0) + (int(m.group(1)) if m else 0)
 
 
-def parse_plain_recipe(text, default_title="Nouvelle recette importÃ©e", source_file="Import"):
+def parse_plain_recipe(text, default_title="Nouvelle recette importée", source_file="Import"):
     lines = [l.strip() for l in text.splitlines() if l.strip()]
     title = lines[0][:80] if lines else default_title
     body_lines = lines[1:] if len(lines) > 1 else []
@@ -249,20 +259,20 @@ def parse_plain_recipe(text, default_title="Nouvelle recette importÃ©e", sourc
     mode = "auto"
     for line in body_lines:
         low = line.lower()
-        if any(h in low for h in ["ingrÃ©dient", "ingredient"]):
+        if any(h in low for h in ["ingrédient", "ingredient"]):
             mode = "ing"
             continue
-        if any(h in low for h in ["prÃ©paration", "preparation", "recette", "Ã©tape", "etape", "dÃ©roulÃ©"]):
+        if any(h in low for h in ["préparation", "preparation", "recette", "étape", "etape", "déroulé"]):
             mode = "step"
             continue
-        if mode == "ing" or (mode == "auto" and re.match(r"^(\d+|[-â€¢*])", line) and len(line) < 65):
+        if mode == "ing" or (mode == "auto" and re.match(r"^(\d+|[-•*])", line) and len(line) < 65):
             ingredients.append(parse_ingredient_line(line))
         else:
             steps.append(re.sub(r"^\d+[.)\-\s]+", "", line))
     if not ingredients:
-        ingredients = [{"group": "IngrÃ©dients", "name": "Ã€ complÃ©ter", "key": "autre", "qty": 1, "unit": "piÃ¨ce", "icon": "ðŸ¥„", "isEgg": False}]
+        ingredients = [{"group": "Ingrédients", "name": "À compléter", "key": "autre", "qty": 1, "unit": "pièce", "icon": "🥄", "isEgg": False}]
     if not steps:
-        steps = ["Suivre les Ã©tapes de prÃ©paration et ajuster selon la fiche d'origine."]
+        steps = ["Suivre les étapes de préparation et ajuster selon la fiche d'origine."]
     egg_count = sum(i["qty"] for i in ingredients if i.get("isEgg"))
     return {
         "id": f"rec-{int(time.time() * 1000)}",
@@ -270,19 +280,19 @@ def parse_plain_recipe(text, default_title="Nouvelle recette importÃ©e", sourc
         "category": "Desserts",
         "sourceFile": source_file,
         "photo": "",
-        "emoji": "ðŸ½ï¸",
+        "emoji": "🍽️",
         "baseServings": 4,
         "servingsUnit": "personnes",
         "baseEggs": int(egg_count) if egg_count else 0,
-        "eggLabel": "Å“ufs" if egg_count else "",
+        "eggLabel": "œufs" if egg_count else "",
         "prepMinutes": 15,
         "restMinutes": 30 if "repos" in text.lower() or "frigo" in text.lower() else 0,
         "cookMinutes": 25 if "four" in text.lower() or "cuire" in text.lower() else 0,
         "equipment": detect_equipment(text),
         "ingredients": ingredients,
         "steps": steps,
-        "notes": f"ImportÃ©e depuis : {source_file}",
-        "labels": ["Ã€ tester"],
+        "notes": f"Importée depuis : {source_file}",
+        "labels": ["À tester"],
         "familyNotes": [],
     }
 
@@ -335,19 +345,19 @@ def extract_recipe_from_url(url):
             "category": "Desserts",
             "sourceFile": url,
             "photo": "",
-            "emoji": "ðŸŒ",
+            "emoji": "🌐",
             "baseServings": servings,
             "servingsUnit": "personnes",
             "baseEggs": int(egg_count) if egg_count else 0,
-            "eggLabel": "Å“ufs" if egg_count else "",
+            "eggLabel": "œufs" if egg_count else "",
             "prepMinutes": parse_iso_duration(recipe_obj.get("prepTime")) or 15,
             "restMinutes": 0,
             "cookMinutes": parse_iso_duration(recipe_obj.get("cookTime")) or 20,
             "equipment": detect_equipment(full_txt),
-            "ingredients": ingredients or [{"group": "IngrÃ©dients", "name": "Ã€ vÃ©rifier", "key": "autre", "qty": 1, "unit": "piÃ¨ce", "icon": "ðŸ¥„", "isEgg": False}],
+            "ingredients": ingredients or [{"group": "Ingrédients", "name": "À vérifier", "key": "autre", "qty": 1, "unit": "pièce", "icon": "🥄", "isEgg": False}],
             "steps": steps or ["Voir les instructions sur la page d'origine."],
-            "notes": f"ImportÃ©e depuis le web : {url}",
-            "labels": ["Ã€ tester"],
+            "notes": f"Importée depuis le web : {url}",
+            "labels": ["À tester"],
             "familyNotes": [],
         }
 
@@ -374,7 +384,7 @@ def extract_text_from_uploaded_file(filename, raw_bytes):
         return raw_bytes.decode("utf-8", errors="replace")
     # Fallback readable text extraction for .doc / .pdf without external libs
     text = raw_bytes.decode("latin-1", errors="ignore")
-    chunks = re.findall(r"[A-Za-zÃ€-Ã–Ã˜-Ã¶Ã¸-Ã¿0-9Â°'â€™.,;:!?()/\-\s]{6,}", text)
+    chunks = re.findall(r"[A-Za-zÀ-ÖØ-öø-ÿ0-9°'’.,;:!?()/\-\s]{6,}", text)
     return "\n".join(c.strip() for c in chunks[:120])
 
 
@@ -576,7 +586,7 @@ class AppHandler(BaseHTTPRequestHandler):
                 if not self._check_pin():
                     return
                 if os.environ.get("FAMILY_PIN", "").strip():
-                    return self._send_json(400, {"error": "Code gÃ©rÃ© par la variable serveur FAMILY_PIN"})
+                    return self._send_json(400, {"error": "Code géré par la variable serveur FAMILY_PIN"})
                 body = self._read_json()
                 new_pin = str(body.get("newPin", "")).strip()
                 set_family_pin(new_pin)
@@ -601,7 +611,7 @@ class AppHandler(BaseHTTPRequestHandler):
                 res = send_web_push(
                     body.get("toProfileIds", []),
                     body.get("title", "Recettes en Famille"),
-                    body.get("body", "Nouvelle recette partagÃ©e !"),
+                    body.get("body", "Nouvelle recette partagée !"),
                     body.get("recipeId", ""),
                 )
                 return self._send_json(200, res)
