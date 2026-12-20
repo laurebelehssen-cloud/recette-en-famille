@@ -1031,9 +1031,15 @@ function openPhotoCropModal(recipe, pendingUpload) {
   cropSession = { recipe, pendingUpload, img: null, zoom: saved.zoom || 1, normX: saved.normX || 0, normY: saved.normY || 0 };
 
   const img = new Image();
+  if (src && !src.startsWith('data:')) {
+    img.crossOrigin = 'anonymous';
+  }
   img.onload = () => {
     cropSession.img = img;
     updateCropPreview();
+  };
+  img.onerror = () => {
+    showToast('❌ Impossible de charger la photo pour le recadrage.');
   };
   img.src = src;
   $('#photoCropModal').classList.remove('hidden');
@@ -1108,49 +1114,64 @@ function openPhotoCropModal(recipe, pendingUpload) {
 
   $('#cropSaveBtn').onclick = async () => {
     const r = cropSession.recipe;
-    if (!r || !cropSession.img) return;
-
-    if (cropSession.pendingUpload) {
-      const origResp = await apiFetch('/api/upload-photo', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(cropSession.pendingUpload)
-      });
-      const origOut = await origResp.json();
-      if (origOut.error || !origOut.url) {
-        showToast('❌ Erreur lors de l’envoi de la photo');
-        return;
-      }
-      r.originalPhoto = origOut.url;
-    } else if (!r.originalPhoto) {
-      r.originalPhoto = r.photo;
-    }
-
-    const outCanvas = document.createElement('canvas');
-    outCanvas.width = 1200;
-    outCanvas.height = 675;
-    renderCropToCanvas(outCanvas, cropSession.img, cropSession.zoom, cropSession.normX, cropSession.normY);
-    const croppedDataUrl = outCanvas.toDataURL('image/jpeg', 0.92);
-
-    const baseName = (cropSession.pendingUpload?.filename || `${r.id}_crop.jpg`);
-    const cropResp = await apiFetch('/api/upload-photo', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ filename: `crop_${baseName}`, dataUrl: croppedDataUrl })
-    });
-    const cropOut = await cropResp.json();
-    if (cropOut.error || !cropOut.url) {
-      showToast('❌ Erreur lors de la sauvegarde du cadrage');
+    if (!r || !cropSession.img) {
+      showToast('❌ Image pas encore chargée, réessayez.');
       return;
     }
 
-    r.photo = cropOut.url;
-    r.cropState = { zoom: cropSession.zoom, normX: cropSession.normX, normY: cropSession.normY };
-    await persistState();
-    closeCrop();
-    renderAll();
-    renderRecipeModal();
-    showToast('📷 Photo recadrée et enregistrée !');
+    const saveBtn = $('#cropSaveBtn');
+    const prevText = saveBtn.textContent;
+    saveBtn.disabled = true;
+    saveBtn.textContent = '⏳ Enregistrement...';
+
+    try {
+      if (cropSession.pendingUpload) {
+        const origResp = await apiFetch('/api/upload-photo', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(cropSession.pendingUpload)
+        });
+        const origOut = await origResp.json();
+        if (origOut.error || !origOut.url) {
+          showToast('❌ Erreur lors de l’envoi de la photo');
+          return;
+        }
+        r.originalPhoto = origOut.url;
+      } else if (!r.originalPhoto) {
+        r.originalPhoto = r.photo;
+      }
+
+      const outCanvas = document.createElement('canvas');
+      outCanvas.width = 1200;
+      outCanvas.height = 675;
+      renderCropToCanvas(outCanvas, cropSession.img, cropSession.zoom, cropSession.normX, cropSession.normY);
+      const croppedDataUrl = outCanvas.toDataURL('image/jpeg', 0.92);
+
+      const baseName = (cropSession.pendingUpload?.filename || `${r.id}_crop.jpg`);
+      const cropResp = await apiFetch('/api/upload-photo', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ filename: `crop_${baseName}`, dataUrl: croppedDataUrl })
+      });
+      const cropOut = await cropResp.json();
+      if (cropOut.error || !cropOut.url) {
+        showToast('❌ Erreur lors de la sauvegarde du cadrage');
+        return;
+      }
+
+      r.photo = cropOut.url;
+      r.cropState = { zoom: cropSession.zoom, normX: cropSession.normX, normY: cropSession.normY };
+      await persistState();
+      closeCrop();
+      renderAll();
+      renderRecipeModal();
+      showToast('📷 Photo recadrée et enregistrée !');
+    } catch (err) {
+      showToast(`❌ Impossible d’enregistrer le cadrage : ${err.message}`);
+    } finally {
+      saveBtn.disabled = false;
+      saveBtn.textContent = prevText;
+    }
   };
 })();
 
@@ -1826,6 +1847,38 @@ $('#downloadAiPromptBtn').onclick = () => {
   a.click();
   URL.revokeObjectURL(a.href);
   $('#aiPromptStatus').textContent = '✅ Fichier téléchargé — prêt à partager par message ou mail !';
+};
+
+$('#backupExportBtn').onclick = () => {
+  const dateStr = new Date().toISOString().slice(0, 10);
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `sauvegarde_recettes_en_famille_${dateStr}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  $('#backupStatus').textContent = `✅ Sauvegarde téléchargée (${state.recipes.length} recettes, ${state.profiles.length} profils) !`;
+};
+
+$('#backupRestoreInput').onchange = async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    const parsed = JSON.parse(await file.text());
+    if (!parsed || !Array.isArray(parsed.recipes) || !Array.isArray(parsed.profiles)) {
+      $('#backupStatus').textContent = '❌ Ce fichier ne ressemble pas à une sauvegarde complète valide.';
+      e.target.value = '';
+      return;
+    }
+    state = parsed;
+    await persistState();
+    renderAll();
+    $('#backupStatus').textContent = `✅ Sauvegarde restaurée (${state.recipes.length} recettes) !`;
+    showToast('✅ Sauvegarde complète restaurée !');
+  } catch (err) {
+    $('#backupStatus').textContent = `❌ Erreur : ${err.message}`;
+  }
+  e.target.value = '';
 };
 
 $('#importFileInput').onchange = async (e) => {

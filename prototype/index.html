@@ -246,6 +246,19 @@
             <button type="button" id="newBlankBtn" class="btn-secondary">Fiche vierge</button>
           </div>
         </div>
+
+        <div class="card import-card">
+          <h3>💾 Sauvegarde complète sur votre PC</h3>
+          <p class="muted">Téléchargez une copie complète (recettes, profils, labels, notas et liens photos) pour la garder sur votre PC, ou restaurez une sauvegarde.</p>
+          <div class="stack-form">
+            <button type="button" id="backupExportBtn" class="btn-sage" style="justify-content:center;">💾 Télécharger la sauvegarde (.json)</button>
+            <label class="btn-secondary" style="justify-content:center; cursor:pointer;">
+              📥 Restaurer une sauvegarde (.json)
+              <input type="file" id="backupRestoreInput" accept=".json" class="hidden" />
+            </label>
+          </div>
+          <div id="backupStatus" class="status-msg"></div>
+        </div>
       </div>
     </section>
   </main>
