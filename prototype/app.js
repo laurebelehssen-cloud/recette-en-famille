@@ -114,6 +114,47 @@ function getStoredPin() {
   return localStorage.getItem('familyPin') || '';
 }
 
+const OFFLINE_STATE_KEY = 'recettesOfflineState';
+const OFFLINE_AT_KEY = 'recettesOfflineAt';
+
+function saveOfflineCache(data) {
+  try {
+    localStorage.setItem(OFFLINE_STATE_KEY, JSON.stringify(data));
+    localStorage.setItem(OFFLINE_AT_KEY, new Date().toISOString());
+  } catch (_) {}
+}
+
+function loadOfflineCache() {
+  try {
+    const raw = localStorage.getItem(OFFLINE_STATE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+function setOfflineBanner(isOffline) {
+  let banner = $('#offlineBanner');
+  if (!isOffline) {
+    if (banner) banner.remove();
+    return;
+  }
+  const iso = localStorage.getItem(OFFLINE_AT_KEY);
+  const when = iso
+    ? new Date(iso).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
+    : 'précédemment';
+  if (!banner) {
+    banner = document.createElement('div');
+    banner.id = 'offlineBanner';
+    banner.style.cssText = 'background:#fef4e2;border-bottom:1px solid #f0ddb2;color:#8a5309;padding:0.5rem 1rem;text-align:center;font-size:0.84rem;font-weight:600;display:flex;align-items:center;justify-content:center;gap:0.75rem;flex-wrap:wrap;';
+    const header = document.querySelector('.topbar');
+    if (header && header.parentNode) header.parentNode.insertBefore(banner, header.nextSibling);
+  }
+  banner.innerHTML = `<span>📡 Mode hors ligne — dernière version enregistrée le ${esc(when)}</span><button type="button" id="offlineRetryBtn" class="btn-secondary" style="padding:0.2rem 0.65rem;font-size:0.78rem;">Réessayer</button>`;
+  const retryBtn = $('#offlineRetryBtn');
+  if (retryBtn) retryBtn.onclick = () => fetchState(true);
+}
+
 async function apiFetch(url, options = {}) {
   const headers = { ...(options.headers || {}) };
   const pin = getStoredPin();
@@ -121,39 +162,69 @@ async function apiFetch(url, options = {}) {
   const res = await fetch(url, { ...options, headers });
   if (res.status === 401) {
     $('#pinLockModal').classList.remove('hidden');
-    throw new Error('Code familial requis');
+    const err = new Error('Code familial requis');
+    err.isAuth = true;
+    throw err;
   }
   return res;
 }
 
-async function fetchState() {
+async function fetchState(notifyOnSync = false) {
   try {
     const authRes = await fetch('/api/auth/status');
+    if (!authRes.ok) throw new Error('Serveur inaccessible');
     const auth = await authRes.json();
     if (auth.pinEnabled && !getStoredPin()) {
       $('#pinLockModal').classList.remove('hidden');
       return;
     }
     const res = await apiFetch('/api/state');
+    if (!res.ok) throw new Error('Erreur de chargement');
     state = await res.json();
+    saveOfflineCache(state);
+    setOfflineBanner(false);
     renderAll();
+
+    if (notifyOnSync) {
+      showToast('✅ Connexion retrouvée — recettes synchronisées !');
+    }
 
     const targetRecipe = new URLSearchParams(window.location.search).get('recipe');
     if (targetRecipe && state.recipes.some((r) => r.id === targetRecipe)) {
       openRecipeModal(targetRecipe, 1, false);
     }
-  } catch (_) {
-    // Handled by PIN lock modal
+  } catch (err) {
+    if (err && err.isAuth) return;
+    const cached = loadOfflineCache();
+    if (cached && Array.isArray(cached.recipes)) {
+      state = cached;
+      setOfflineBanner(true);
+      renderAll();
+    } else {
+      setOfflineBanner(true);
+    }
   }
 }
 
 async function persistState() {
-  await apiFetch('/api/state', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(state)
-  });
+  saveOfflineCache(state);
+  try {
+    await apiFetch('/api/state', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(state)
+    });
+    setOfflineBanner(false);
+  } catch (err) {
+    if (err && err.isAuth) throw err;
+    setOfflineBanner(true);
+    showToast('📡 Hors ligne : modification gardée localement, mais pas encore envoyée au serveur.');
+  }
 }
+
+window.addEventListener('online', () => {
+  fetchState(true);
+});
 
 function renderAll() {
   renderTopbar();

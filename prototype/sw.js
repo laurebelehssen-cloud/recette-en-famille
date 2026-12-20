@@ -1,4 +1,4 @@
-const CACHE_NAME = 'recettes-famille-v1';
+const CACHE_NAME = 'recettes-famille-v2';
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -29,10 +29,15 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET' || url.pathname.startsWith('/api/')) {
     return;
   }
+  const isSameOrigin = url.origin === self.location.origin;
+  const isSupabasePhoto = url.pathname.includes('/storage/v1/object/public/');
+  if (!isSameOrigin && !isSupabasePhoto) {
+    return;
+  }
   event.respondWith(
     fetch(req)
       .then((resp) => {
-        if (resp && resp.status === 200 && url.origin === self.location.origin) {
+        if (resp && (resp.status === 200 || resp.type === 'opaque')) {
           const clone = resp.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
         }
