@@ -170,15 +170,26 @@ async function apiFetch(url, options = {}) {
 }
 
 async function fetchState(notifyOnSync = false) {
+  if (!navigator.onLine) {
+    const cached = loadOfflineCache();
+    if (cached && Array.isArray(cached.recipes)) {
+      state = cached;
+      setOfflineBanner(true);
+      renderAll();
+    } else {
+      setOfflineBanner(true);
+    }
+    return;
+  }
   try {
-    const authRes = await fetch('/api/auth/status');
+    const authRes = await fetch('/api/auth/status', { cache: 'no-store' });
     if (!authRes.ok) throw new Error('Serveur inaccessible');
     const auth = await authRes.json();
     if (auth.pinEnabled && !getStoredPin()) {
       $('#pinLockModal').classList.remove('hidden');
       return;
     }
-    const res = await apiFetch('/api/state');
+    const res = await apiFetch('/api/state', { cache: 'no-store' });
     if (!res.ok) throw new Error('Erreur de chargement');
     state = await res.json();
     saveOfflineCache(state);
@@ -206,6 +217,43 @@ async function fetchState(notifyOnSync = false) {
   }
 }
 
+async function saveAllForOffline() {
+  if (!state.recipes || !state.recipes.length) {
+    showToast('Aucune recette à enregistrer pour le moment.');
+    return;
+  }
+  saveOfflineCache(state);
+  let cachedPhotos = 0;
+  if ('caches' in window) {
+    try {
+      const cache = await caches.open('recettes-famille-v3');
+      const urls = new Set();
+      for (const r of state.recipes) {
+        if (r.photo) urls.add(r.photo);
+      }
+      for (const p of state.profiles) {
+        if (p.avatarImg) urls.add(p.avatarImg);
+      }
+      showToast(`⏳ Enregistrement hors ligne (${urls.size} photos)...`);
+      await Promise.all([...urls].map(async (u) => {
+        try {
+          const resp = await fetch(u, { mode: u.startsWith('http') ? 'cors' : 'same-origin' });
+          if (resp && (resp.ok || resp.type === 'opaque')) {
+            await cache.put(u, resp.clone());
+            cachedPhotos += 1;
+          }
+        } catch (_) {}
+      }));
+    } catch (_) {}
+  }
+  showToast(`✅ ${state.recipes.length} recettes et ${cachedPhotos} photos enregistrées hors ligne !`);
+  renderRecipesView();
+}
+
+window.addEventListener('offline', () => {
+  setOfflineBanner(true);
+});
+
 async function persistState() {
   saveOfflineCache(state);
   try {
@@ -224,6 +272,12 @@ async function persistState() {
 
 window.addEventListener('online', () => {
   fetchState(true);
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && navigator.onLine && $('#offlineBanner')) {
+    fetchState(true);
+  }
 });
 
 function renderAll() {
@@ -280,13 +334,22 @@ function renderRecipesView() {
   $('#authorFilter').classList.toggle('hidden', !isFamily);
 
   const banner = $('#banner-info');
+  const offlineAtIso = localStorage.getItem(OFFLINE_AT_KEY);
+  const offlineDateTxt = offlineAtIso
+    ? new Date(offlineAtIso).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
+    : '';
+  const offlineBtnHtml = `<button type="button" id="saveOfflineBtn" class="btn-secondary" style="padding:0.35rem 0.75rem;font-size:0.8rem;" title="Enregistrer toutes les recettes et photos sur cet appareil">📥 Sauver hors ligne${offlineDateTxt ? ` (${esc(offlineDateTxt)})` : ''}</button>`;
+
   if (isFamily) {
     banner.innerHTML = `
       <div>
         <strong>👨‍👩‍👧‍👦 Bibliothèque commune de la famille</strong>
         <div class="muted small">Toutes les fiches de Millemont, A&amp;J, Nicole et Laure. Cliquez sur <b>+ Ajouter chez moi</b> pour les copier dans le carnet de <b>${esc(prof.name)}</b>.</div>
       </div>
-      <span class="meta-pill">${state.recipes.length} fiches disponibles</span>
+      <div class="row-gap" style="margin-top:0;align-items:center;">
+        <span class="meta-pill">${state.recipes.length} fiches disponibles</span>
+        ${offlineBtnHtml}
+      </div>
     `;
   } else {
     banner.innerHTML = `
@@ -294,9 +357,14 @@ function renderRecipesView() {
         <strong>${avatarHTML(prof, 24)} Carnet de ${esc(prof.name)}</strong>
         <div class="muted small">Vos recettes sélectionnées, rangées par sous-répertoires : Entrées / Apéro, Plats et Desserts.</div>
       </div>
-      <span class="meta-pill">${prof.savedIds.length} recettes chez vous</span>
+      <div class="row-gap" style="margin-top:0;align-items:center;">
+        <span class="meta-pill">${prof.savedIds.length} recettes chez vous</span>
+        ${offlineBtnHtml}
+      </div>
     `;
   }
+  const saveOfflineBtn = $('#saveOfflineBtn');
+  if (saveOfflineBtn) saveOfflineBtn.onclick = saveAllForOffline;
 
   let baseList = isFamily
     ? state.recipes

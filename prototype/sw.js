@@ -1,9 +1,9 @@
-const CACHE_NAME = 'recettes-famille-v2';
+const CACHE_NAME = 'recettes-famille-v3';
 const APP_SHELL = [
   '/',
   '/index.html',
-  '/styles.css',
-  '/app.js',
+  '/styles.css?v=3',
+  '/app.js?v=3',
   '/manifest.webmanifest',
   '/assets/icons/icon-192.png',
   '/assets/icons/icon-512.png'
@@ -43,7 +43,7 @@ self.addEventListener('fetch', (event) => {
         }
         return resp;
       })
-      .catch(() => caches.match(req))
+      .catch(() => caches.match(req, { ignoreSearch: true }))
   );
 });
 
