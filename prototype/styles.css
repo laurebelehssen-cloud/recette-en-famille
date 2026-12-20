@@ -619,8 +619,41 @@ h1, h2, h3 {
 }
 
 .stack-form { display: flex; flex-direction: column; gap: 0.65rem; margin-top: 0.8rem; }
-.inline-form { display: flex; gap: 0.5rem; }
-.inline-form input { flex: 1; }
+.inline-form { display: flex; align-items: stretch; gap: 0.5rem; }
+.inline-form input { flex: 1; min-width: 0; }
+.inline-form button, .inline-form label { flex-shrink: 0; white-space: nowrap; }
+
+.nota-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.nota-thumb {
+  display: block;
+  margin-top: 0.5rem;
+  max-width: 150px;
+  max-height: 115px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  cursor: pointer;
+}
+
+.nota-pending-preview {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.nota-pending-preview img {
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
 .row-between { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
 .row-gap { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: 0.7rem; }
 

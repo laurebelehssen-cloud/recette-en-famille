@@ -887,6 +887,7 @@ function renderRecipeModal() {
         </div>
         <div class="row-gap">
           <button type="button" class="btn-sage" id="modalToggleSave">${isSaved ? '✓ Dans mon carnet' : '+ Ajouter chez moi'}</button>
+          <button type="button" class="btn-secondary" id="modalPdfBtn" title="Télécharger ou partager cette recette en PDF">📄 PDF</button>
           <button type="button" class="btn-secondary" id="modalDuplicateBtn" title="Dupliquer cette recette pour créer une variante personnelle">📋 Variante</button>
           <button type="button" class="btn-secondary" id="modalEditBtn">✏️ Modifier</button>
           <button type="button" class="btn-primary" id="modalShareBtn">🔔 Partager</button>
@@ -983,15 +984,23 @@ function renderRecipeModal() {
                       <button type="button" class="btn-ghost" data-del-nota="${esc(n.id)}" title="Supprimer ce nota" style="padding:0.15rem 0.4rem;">🗑️</button>
                     </div>
                     <div>${esc(n.text)}</div>
+                    ${n.photo ? `<img src="${esc(n.photo)}" alt="Réalisation" class="nota-thumb" data-open-lightbox="${esc(n.photo)}" />` : ''}
                   </div>
                 `;
               }).join('')
             : `<p class="muted small" style="margin:0;">Aucun nota pour le moment. Soyez le premier à laisser un avis ou une astuce !</p>`
           }
         </div>
-        <div class="inline-form">
-          <input type="text" id="newNotaInput" placeholder="Ajouter un nota en tant que ${esc(prof.name)} (ex : testé avec moins de sucre...)" />
-          <button type="button" class="btn-primary" id="addNotaBtn">Ajouter</button>
+        <div class="nota-form">
+          <div class="inline-form">
+            <input type="text" id="newNotaInput" placeholder="Ajouter un nota en tant que ${esc(prof.name)}..." />
+            <label class="btn-secondary" title="Ajouter une petite photo de votre réalisation (compressée automatiquement)" style="cursor:pointer;">
+              📷
+              <input type="file" id="notaPhotoInput" accept="image/*" class="hidden" />
+            </label>
+            <button type="button" class="btn-primary" id="addNotaBtn">Ajouter</button>
+          </div>
+          <div id="notaPendingPreview" class="nota-pending-preview hidden"></div>
         </div>
       </div>
     </div>
@@ -1016,6 +1025,7 @@ function renderRecipeModal() {
       }
     };
   }
+  $('#modalPdfBtn').onclick = () => exportRecipePdf(r, ui.scaleFactor);
   $('#modalDuplicateBtn').onclick = () => createRecipeVariant(r);
   $('#modalEditBtn').onclick = () => {
     if (ui.tab === 'my-book' && r.authorId !== state.activeProfileId) {
@@ -1087,20 +1097,84 @@ function renderRecipeModal() {
     showToast(`🏷️ Label "${val}" ajouté !`);
   };
 
+  let pendingNotaPhotoDataUrl = '';
+  let pendingNotaPhotoName = 'realisation.jpg';
+
+  $('#notaPhotoInput').onchange = (e) => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    pendingNotaPhotoName = file.name || 'realisation.jpg';
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        // Light compression: max 600px, JPEG 0.72 (~25-50 KB)
+        const maxDim = 600;
+        const scale = Math.min(1, maxDim / Math.max(img.naturalWidth, img.naturalHeight));
+        const w = Math.max(1, Math.round(img.naturalWidth * scale));
+        const h = Math.max(1, Math.round(img.naturalHeight * scale));
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        c.getContext('2d').drawImage(img, 0, 0, w, h);
+        pendingNotaPhotoDataUrl = c.toDataURL('image/jpeg', 0.72);
+        const prev = $('#notaPendingPreview');
+        prev.innerHTML = `<img src="${pendingNotaPhotoDataUrl}" alt="Aperçu" /><span>Photo prête (compressée)</span><button type="button" class="link-btn" id="clearNotaPhotoBtn">Retirer</button>`;
+        prev.classList.remove('hidden');
+        $('#clearNotaPhotoBtn').onclick = () => {
+          pendingNotaPhotoDataUrl = '';
+          prev.classList.add('hidden');
+          prev.innerHTML = '';
+        };
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  };
+
+  $$('[data-open-lightbox]').forEach((imgEl) => {
+    imgEl.onclick = () => {
+      $('#lightboxImg').src = imgEl.dataset.openLightbox;
+      $('#photoLightboxModal').classList.remove('hidden');
+    };
+  });
+
   $('#addNotaBtn').onclick = async () => {
     const text = $('#newNotaInput').value.trim();
-    if (!text) return;
-    if (!r.familyNotes) r.familyNotes = [];
-    r.familyNotes.push({
-      id: `fn-${Date.now()}`,
-      authorId: state.activeProfileId,
-      text,
-      createdAt: new Date().toISOString()
-    });
-    await persistState();
-    renderAll();
-    renderRecipeModal();
-    showToast('💬 Nota ajouté !');
+    if (!text && !pendingNotaPhotoDataUrl) return;
+    const btn = $('#addNotaBtn');
+    btn.disabled = true;
+    btn.textContent = '⏳';
+    try {
+      let photoUrl = '';
+      if (pendingNotaPhotoDataUrl) {
+        const upRes = await apiFetch('/api/upload-photo', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ filename: `nota_${pendingNotaPhotoName}`, dataUrl: pendingNotaPhotoDataUrl })
+        });
+        const upData = await upRes.json();
+        if (upData.url) photoUrl = upData.url;
+      }
+      if (!r.familyNotes) r.familyNotes = [];
+      r.familyNotes.push({
+        id: `fn-${Date.now()}`,
+        authorId: state.activeProfileId,
+        text: text || 'Ma réalisation !',
+        photo: photoUrl,
+        createdAt: new Date().toISOString()
+      });
+      await persistState();
+      renderAll();
+      renderRecipeModal();
+      showToast(photoUrl ? '💬 Nota et photo ajoutés !' : '💬 Nota ajouté !');
+    } catch (err) {
+      showToast(`❌ Impossible d'ajouter le nota : ${err.message}`);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Ajouter';
+    }
   };
 
   $$('[data-del-nota]').forEach((btn) => {
@@ -2188,6 +2262,10 @@ $$('.modal-backdrop').forEach((backdrop) => {
 
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
+  if (!$('#photoLightboxModal').classList.contains('hidden')) {
+    $('#photoLightboxModal').classList.add('hidden');
+    return;
+  }
   if (!$('#backupPinModal').classList.contains('hidden')) {
     pendingBackupAction = null;
     $('#backupPinModal').classList.add('hidden');
@@ -2491,5 +2569,205 @@ $('#confirmDeleteRecipeBtn').onclick = confirmDeleteRecipe;
 $('#deletePinInput').addEventListener('keydown', (e) => {
   if (e.key === 'Enter') confirmDeleteRecipe();
 });
+
+$('#closeLightboxModal').onclick = () => $('#photoLightboxModal').classList.add('hidden');
+
+function pdfSafeText(str) {
+  return String(str ?? '')
+    .replace(/œ/g, 'oe').replace(/Œ/g, 'OE')
+    .replace(/æ/g, 'ae').replace(/Æ/g, 'AE')
+    .replace(/’/g, "'").replace(/–|—/g, '-')
+    .replace(/[^\x20-\xFF]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function loadImageAsDataUrl(url) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      try {
+        const c = document.createElement('canvas');
+        const maxW = 900;
+        const scale = Math.min(1, maxW / img.naturalWidth);
+        c.width = Math.round(img.naturalWidth * scale);
+        c.height = Math.round(img.naturalHeight * scale);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        resolve({ dataUrl: c.toDataURL('image/jpeg', 0.85), w: c.width, h: c.height });
+      } catch (_) {
+        resolve(null);
+      }
+    };
+    img.onerror = () => resolve(null);
+    img.src = url;
+  });
+}
+
+async function exportRecipePdf(r, scaleFactor = 1) {
+  if (!window.jspdf || !window.jspdf.jsPDF) {
+    showToast('❌ Module PDF non chargé (vérifiez votre connexion Internet).');
+    return;
+  }
+  showToast('⏳ Création du PDF...');
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+  const pageW = 210;
+  const margin = 16;
+  const contentW = pageW - margin * 2;
+  let y = 18;
+
+  const checkPage = (needed = 10) => {
+    if (y + needed > 282) {
+      doc.addPage();
+      y = 18;
+    }
+  };
+
+  // Header band
+  doc.setFillColor(200, 90, 50);
+  doc.rect(0, 0, pageW, 12, 'F');
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(9);
+  doc.setTextColor(255, 255, 255);
+  doc.text('RECETTES EN FAMILLE', margin, 8);
+  doc.setTextColor(46, 30, 23);
+
+  // Title
+  y = 24;
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(20);
+  const titleLines = doc.splitTextToSize(pdfSafeText(r.title), contentW);
+  doc.text(titleLines, margin, y);
+  y += titleLines.length * 8 + 2;
+
+  // Meta line
+  const author = profileById(r.authorId);
+  const scaledServings = Math.max(1, Math.round(r.baseServings * scaleFactor));
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(10);
+  doc.setTextColor(110, 95, 85);
+  const metaParts = [
+    pdfSafeText(r.category),
+    `Par ${pdfSafeText(author.name)}`,
+    `${scaledServings} ${pdfSafeText(r.servingsUnit || 'parts')}`
+  ];
+  if (scaleFactor !== 1) metaParts.push(`(ratio x${formatQty(scaleFactor).replace(',', '.')})`);
+  doc.text(metaParts.join('  |  '), margin, y);
+  y += 6;
+
+  // Times line
+  const timesTxt = `Preparation : ${formatDuration(r.prepMinutes)}   |   Repos : ${formatDuration(r.restMinutes)}   |   Cuisson : ${formatDuration(r.cookMinutes)}`;
+  doc.setTextColor(46, 30, 23);
+  doc.setFont('helvetica', 'bold');
+  doc.text(pdfSafeText(timesTxt), margin, y);
+  y += 8;
+
+  // Photo if available
+  if (r.photo) {
+    const imgInfo = await loadImageAsDataUrl(r.photo);
+    if (imgInfo) {
+      const imgW = Math.min(contentW, 130);
+      const imgH = (imgW * imgInfo.h) / imgInfo.w;
+      checkPage(imgH + 6);
+      doc.addImage(imgInfo.dataUrl, 'JPEG', margin, y, imgW, imgH);
+      y += imgH + 8;
+    }
+  }
+
+  // Ingredients
+  checkPage(16);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(13);
+  doc.setTextColor(200, 90, 50);
+  doc.text('Ingredients', margin, y);
+  y += 6;
+  doc.setTextColor(46, 30, 23);
+
+  const groups = {};
+  for (const ing of r.ingredients) {
+    const g = ing.group || 'Ingrédients';
+    if (!groups[g]) groups[g] = [];
+    groups[g].push(ing);
+  }
+  for (const [gName, items] of Object.entries(groups)) {
+    checkPage(10);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(10);
+    doc.text(pdfSafeText(gName), margin, y);
+    y += 5;
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(10);
+    for (const ing of items) {
+      checkPage(6);
+      const line = `- ${formatQty(ing.qty * scaleFactor)} ${pdfSafeText(ing.unit)} ${pdfSafeText(ing.name)}`.trim();
+      const wrapped = doc.splitTextToSize(line, contentW - 4);
+      doc.text(wrapped, margin + 3, y);
+      y += wrapped.length * 5;
+    }
+    y += 2;
+  }
+
+  // Equipment
+  if (r.equipment && r.equipment.length) {
+    y += 3;
+    checkPage(14);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(13);
+    doc.setTextColor(200, 90, 50);
+    doc.text('Materiel specifique', margin, y);
+    y += 6;
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(10);
+    doc.setTextColor(46, 30, 23);
+    const eqLines = doc.splitTextToSize(r.equipment.map((e) => `- ${pdfSafeText(e)}`).join('   '), contentW);
+    doc.text(eqLines, margin + 2, y);
+    y += eqLines.length * 5 + 4;
+  }
+
+  // Steps
+  checkPage(16);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(13);
+  doc.setTextColor(200, 90, 50);
+  doc.text('Preparation', margin, y);
+  y += 7;
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(10.5);
+  doc.setTextColor(46, 30, 23);
+
+  r.steps.forEach((st, idx) => {
+    const wrapped = doc.splitTextToSize(`${idx + 1}. ${pdfSafeText(st)}`, contentW - 2);
+    checkPage(wrapped.length * 5.5 + 3);
+    doc.text(wrapped, margin, y);
+    y += wrapped.length * 5.5 + 2.5;
+  });
+
+  if (r.notes) {
+    y += 3;
+    checkPage(12);
+    doc.setFont('helvetica', 'italic');
+    doc.setFontSize(9.5);
+    doc.setTextColor(100, 88, 80);
+    const nLines = doc.splitTextToSize(`Notes : ${pdfSafeText(r.notes)}`, contentW);
+    doc.text(nLines, margin, y);
+  }
+
+  const safeFile = pdfSafeText(r.title).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'recette';
+  const fileName = `${safeFile}.pdf`;
+  const pdfBlob = doc.output('blob');
+  const pdfFile = new File([pdfBlob], fileName, { type: 'application/pdf' });
+
+  if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+    try {
+      await navigator.share({ files: [pdfFile], title: r.title, text: `Voici la recette : ${r.title}` });
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+  doc.save(fileName);
+  showToast(`📄 PDF téléchargé : ${fileName}`);
+}
 
 fetchState();
