@@ -247,7 +247,7 @@
           </div>
         </div>
 
-        <div class="card import-card">
+        <div class="card import-card hidden" id="backupCard">
           <h3>💾 Sauvegarde complète sur votre PC</h3>
           <p class="muted">Téléchargez une copie complète (recettes, profils, labels, notas et liens photos) pour la garder sur votre PC, ou restaurez une sauvegarde.</p>
           <div class="stack-form">
@@ -443,6 +443,23 @@
         <div class="row-gap" style="justify-content:flex-end;">
           <button type="button" id="cancelDeleteRecipeBtn" class="btn-secondary">Annuler</button>
           <button type="button" id="confirmDeleteRecipeBtn" class="btn-primary" style="background:#b42318;">🗑️ Supprimer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL MOT DE PASSE SAUVEGARDE -->
+  <div id="backupPinModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" style="z-index: 185;">
+    <div class="modal-card small-modal">
+      <button class="modal-close" id="closeBackupPinModal" aria-label="Fermer">✕</button>
+      <h3>🔒 Sauvegarde protégée</h3>
+      <p id="backupPinDesc" class="muted small">Saisissez le mot de passe pour continuer.</p>
+      <div class="stack-form">
+        <input type="password" inputmode="numeric" id="backupPinInput" placeholder="Mot de passe" autocomplete="off" style="text-align:center; font-size:1.1rem; letter-spacing:0.2em;" />
+        <div id="backupPinError" class="small" style="color:#b42318; font-weight:600;"></div>
+        <div class="row-gap" style="justify-content:flex-end;">
+          <button type="button" id="cancelBackupPinBtn" class="btn-secondary">Annuler</button>
+          <button type="button" id="confirmBackupPinBtn" class="btn-primary">Valider</button>
         </div>
       </div>
     </div>

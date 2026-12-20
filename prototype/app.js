@@ -191,6 +191,9 @@ function renderViews() {
   $('#view-fridge').classList.toggle('hidden', ui.tab !== 'fridge');
   $('#view-ingredients').classList.toggle('hidden', ui.tab !== 'ingredients');
   $('#view-import').classList.toggle('hidden', ui.tab !== 'import');
+  if ($('#backupCard')) {
+    $('#backupCard').classList.toggle('hidden', state.activeProfileId !== 'laure');
+  }
 
   $$('.nav-btn').forEach((btn) => btn.classList.toggle('active', btn.dataset.tab === ui.tab));
 
@@ -1849,36 +1852,74 @@ $('#downloadAiPromptBtn').onclick = () => {
   $('#aiPromptStatus').textContent = '✅ Fichier téléchargé — prêt à partager par message ou mail !';
 };
 
+const BACKUP_SECRET_CODE = '1987';
+let pendingBackupAction = null;
+
+function openBackupPinModal(desc, onSuccess) {
+  pendingBackupAction = onSuccess;
+  $('#backupPinDesc').textContent = desc;
+  $('#backupPinInput').value = '';
+  $('#backupPinError').textContent = '';
+  $('#backupPinModal').classList.remove('hidden');
+  setTimeout(() => $('#backupPinInput').focus(), 50);
+}
+
+async function confirmBackupPin() {
+  const pin = $('#backupPinInput').value.trim();
+  if (pin !== BACKUP_SECRET_CODE) {
+    $('#backupPinError').textContent = 'Mot de passe incorrect.';
+    $('#backupPinInput').value = '';
+    $('#backupPinInput').focus();
+    return;
+  }
+  const fn = pendingBackupAction;
+  pendingBackupAction = null;
+  $('#backupPinModal').classList.add('hidden');
+  if (fn) await fn();
+}
+
+$('#closeBackupPinModal').onclick = () => { pendingBackupAction = null; $('#backupPinModal').classList.add('hidden'); };
+$('#cancelBackupPinBtn').onclick = () => { pendingBackupAction = null; $('#backupPinModal').classList.add('hidden'); };
+$('#confirmBackupPinBtn').onclick = confirmBackupPin;
+$('#backupPinInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') confirmBackupPin();
+});
+
 $('#backupExportBtn').onclick = () => {
-  const dateStr = new Date().toISOString().slice(0, 10);
-  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json;charset=utf-8' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `sauvegarde_recettes_en_famille_${dateStr}.json`;
-  a.click();
-  URL.revokeObjectURL(a.href);
-  $('#backupStatus').textContent = `✅ Sauvegarde téléchargée (${state.recipes.length} recettes, ${state.profiles.length} profils) !`;
+  openBackupPinModal('Saisissez le mot de passe pour télécharger la sauvegarde complète.', () => {
+    const dateStr = new Date().toISOString().slice(0, 10);
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `sauvegarde_recettes_en_famille_${dateStr}.json`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+    $('#backupStatus').textContent = `✅ Sauvegarde téléchargée (${state.recipes.length} recettes, ${state.profiles.length} profils) !`;
+  });
 };
 
 $('#backupRestoreInput').onchange = async (e) => {
   const file = e.target.files[0];
+  e.target.value = '';
   if (!file) return;
+  let parsed;
   try {
-    const parsed = JSON.parse(await file.text());
+    parsed = JSON.parse(await file.text());
     if (!parsed || !Array.isArray(parsed.recipes) || !Array.isArray(parsed.profiles)) {
       $('#backupStatus').textContent = '❌ Ce fichier ne ressemble pas à une sauvegarde complète valide.';
-      e.target.value = '';
       return;
     }
+  } catch (err) {
+    $('#backupStatus').textContent = `❌ Erreur : ${err.message}`;
+    return;
+  }
+  openBackupPinModal('Saisissez le mot de passe pour restaurer cette sauvegarde (remplacera les données actuelles).', async () => {
     state = parsed;
     await persistState();
     renderAll();
     $('#backupStatus').textContent = `✅ Sauvegarde restaurée (${state.recipes.length} recettes) !`;
     showToast('✅ Sauvegarde complète restaurée !');
-  } catch (err) {
-    $('#backupStatus').textContent = `❌ Erreur : ${err.message}`;
-  }
-  e.target.value = '';
+  });
 };
 
 $('#importFileInput').onchange = async (e) => {
@@ -2008,6 +2049,11 @@ $$('.modal-backdrop').forEach((backdrop) => {
 
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
+  if (!$('#backupPinModal').classList.contains('hidden')) {
+    pendingBackupAction = null;
+    $('#backupPinModal').classList.add('hidden');
+    return;
+  }
   if (!$('#deleteRecipeModal').classList.contains('hidden')) {
     $('#deleteRecipeModal').classList.add('hidden');
     return;
