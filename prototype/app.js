@@ -327,7 +327,10 @@ function recipeCardHTML(r, opts = {}) {
           <button type="button" class="btn-secondary btn-sm" data-toggle-save="${esc(r.id)}">
             ${isSaved ? '✓ Chez moi' : '+ Ajouter chez moi'}
           </button>
-          <button type="button" class="btn-ghost" data-open-share="${esc(r.id)}" title="Partager par notification">🔔 Partager</button>
+          <div style="display:flex;align-items:center;gap:0.2rem;">
+            <button type="button" class="btn-ghost" data-open-share="${esc(r.id)}" title="Partager par notification">🔔</button>
+            ${ui.tab === 'family-lib' ? `<button type="button" class="btn-ghost" data-delete-recipe="${esc(r.id)}" title="Supprimer cette recette" style="color:#b42318;">🗑️</button>` : ''}
+          </div>
         </div>
       </div>
     </article>
@@ -745,16 +748,7 @@ function renderRecipeModal() {
           <button type="button" class="btn-secondary" id="modalDuplicateBtn" title="Dupliquer cette recette pour créer une variante personnelle">📋 Variante</button>
           <button type="button" class="btn-secondary" id="modalEditBtn">✏️ Modifier</button>
           <button type="button" class="btn-primary" id="modalShareBtn">🔔 Partager</button>
-        </div>
-      </div>
-
-      <div id="variantPromptBanner" class="hidden" style="background:#f2faf5;border:1px solid #b9dec8;border-radius:14px;padding:0.9rem 1.1rem;margin-bottom:1rem;">
-        <strong>🌿 C'est la fiche de ${esc(author.name)} : voulez-vous créer votre propre variante ?</strong>
-        <p class="muted small" style="margin:0.25rem 0 0.7rem;">En créant une variante dans votre carnet, la recette originale reste intacte pour toute la famille.</p>
-        <div class="row-gap" style="margin-top:0;">
-          <button type="button" class="btn-primary" id="promptCreateVariantBtn">🌿 Créer ma variante</button>
-          <button type="button" class="btn-secondary" id="promptEditOriginalBtn">✏️ Modifier l'originale pour tous</button>
-          <button type="button" class="btn-ghost" id="promptCancelVariantBtn">Annuler</button>
+          ${ui.tab === 'family-lib' ? `<button type="button" class="btn-secondary" id="modalDeleteBtn" title="Supprimer cette recette" style="color:#b42318;">🗑️</button>` : ''}
         </div>
       </div>
 
@@ -883,25 +877,14 @@ function renderRecipeModal() {
   $('#modalDuplicateBtn').onclick = () => createRecipeVariant(r);
   $('#modalEditBtn').onclick = () => {
     if (ui.tab === 'my-book' && r.authorId !== state.activeProfileId) {
-      $('#variantPromptBanner').classList.remove('hidden');
+      createRecipeVariant(r);
       return;
     }
     ui.editMode = true;
     renderRecipeModal();
   };
-  if ($('#promptCreateVariantBtn')) {
-    $('#promptCreateVariantBtn').onclick = () => createRecipeVariant(r);
-  }
-  if ($('#promptEditOriginalBtn')) {
-    $('#promptEditOriginalBtn').onclick = () => {
-      ui.editMode = true;
-      renderRecipeModal();
-    };
-  }
-  if ($('#promptCancelVariantBtn')) {
-    $('#promptCancelVariantBtn').onclick = () => {
-      $('#variantPromptBanner').classList.add('hidden');
-    };
+  if ($('#modalDeleteBtn')) {
+    $('#modalDeleteBtn').onclick = () => openDeleteRecipeModal(r.id);
   }
   $('#modalShareBtn').onclick = () => openShareModal(r.id);
 
@@ -1539,6 +1522,13 @@ document.addEventListener('click', async (e) => {
     return;
   }
 
+  const delRecBtn = e.target.closest('[data-delete-recipe]');
+  if (delRecBtn) {
+    e.stopPropagation();
+    openDeleteRecipeModal(delRecBtn.dataset.deleteRecipe);
+    return;
+  }
+
   const card = e.target.closest('[data-open-recipe]');
   if (card) {
     openRecipeModal(card.dataset.openRecipe, parseFloat(card.dataset.scale || '1'), false);
@@ -1965,6 +1955,10 @@ $$('.modal-backdrop').forEach((backdrop) => {
 
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
+  if (!$('#deleteRecipeModal').classList.contains('hidden')) {
+    $('#deleteRecipeModal').classList.add('hidden');
+    return;
+  }
   if (!$('#photoCropModal').classList.contains('hidden')) {
     $('#photoCropModal').classList.add('hidden');
     return;
@@ -2214,5 +2208,50 @@ $('#pinSaveBtn').onclick = async () => {
   $('#pinSettingsModal').classList.add('hidden');
   showToast(newPin ? '🔒 Code secret familial activé !' : '🔓 Code secret désactivé.');
 };
+
+// DELETE RECIPE WITH SECRET CODE
+const DELETE_SECRET_CODE = '2012';
+
+function openDeleteRecipeModal(recipeId) {
+  const r = state.recipes.find((x) => x.id === recipeId);
+  if (!r) return;
+  ui.deleteRecipeId = recipeId;
+  $('#deleteRecipeTitle').textContent = `Recette : ${r.title}`;
+  $('#deletePinInput').value = '';
+  $('#deletePinError').textContent = '';
+  $('#deleteRecipeModal').classList.remove('hidden');
+  setTimeout(() => $('#deletePinInput').focus(), 50);
+}
+
+async function confirmDeleteRecipe() {
+  const pin = $('#deletePinInput').value.trim();
+  if (pin !== DELETE_SECRET_CODE) {
+    $('#deletePinError').textContent = 'Code incorrect.';
+    $('#deletePinInput').value = '';
+    $('#deletePinInput').focus();
+    return;
+  }
+  const targetId = ui.deleteRecipeId;
+  state.recipes = state.recipes.filter((r) => r.id !== targetId);
+  for (const p of state.profiles) {
+    p.savedIds = (p.savedIds || []).filter((id) => id !== targetId);
+  }
+  state.notifications = (state.notifications || []).filter((n) => n.recipeId !== targetId);
+  await persistState();
+  $('#deleteRecipeModal').classList.add('hidden');
+  if (ui.activeRecipeId === targetId) {
+    ui.activeRecipeId = null;
+    $('#recipeModal').classList.add('hidden');
+  }
+  renderAll();
+  showToast('🗑️ Recette supprimée !');
+}
+
+$('#closeDeleteRecipeModal').onclick = () => $('#deleteRecipeModal').classList.add('hidden');
+$('#cancelDeleteRecipeBtn').onclick = () => $('#deleteRecipeModal').classList.add('hidden');
+$('#confirmDeleteRecipeBtn').onclick = confirmDeleteRecipe;
+$('#deletePinInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') confirmDeleteRecipe();
+});
 
 fetchState();

@@ -417,6 +417,24 @@
     </div>
   </div>
 
+  <!-- MODAL SUPPRESSION RECETTE -->
+  <div id="deleteRecipeModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" style="z-index: 180;">
+    <div class="modal-card small-modal">
+      <button class="modal-close" id="closeDeleteRecipeModal" aria-label="Fermer">✕</button>
+      <h3>🗑️ Supprimer cette recette</h3>
+      <p id="deleteRecipeTitle" class="muted"></p>
+      <p class="muted small">Cette action supprimera la recette de la bibliothèque pour toute la famille. Saisissez le code secret pour confirmer.</p>
+      <div class="stack-form">
+        <input type="password" inputmode="numeric" id="deletePinInput" placeholder="Code de suppression" autocomplete="off" style="text-align:center; font-size:1.1rem; letter-spacing:0.2em;" />
+        <div id="deletePinError" class="small" style="color:#b42318; font-weight:600;"></div>
+        <div class="row-gap" style="justify-content:flex-end;">
+          <button type="button" id="cancelDeleteRecipeBtn" class="btn-secondary">Annuler</button>
+          <button type="button" id="confirmDeleteRecipeBtn" class="btn-primary" style="background:#b42318;">🗑️ Supprimer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast hidden"></div>
 
   <script src="/app.js"></script>
