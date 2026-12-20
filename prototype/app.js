@@ -902,11 +902,11 @@ function renderRecipeModal() {
       </div>
 
       <div class="modal-labels-box">
-        <div class="row-between" style="margin-bottom:0.5rem;">
+        <div class="row-between" style="margin-bottom:0.6rem; flex-wrap:wrap; gap:0.5rem;">
           <strong>🏷️ Labels (plusieurs choix possibles)</strong>
-          <div class="inline-form" style="max-width:260px;">
-            <input type="text" id="modalNewLabelInput" placeholder="Nouveau label..." style="padding:0.3rem 0.6rem; font-size:0.82rem;" />
-            <button type="button" class="btn-secondary" id="modalNewLabelBtn" style="padding:0.3rem 0.65rem; font-size:0.8rem;">+ Ajouter</button>
+          <div class="inline-form" style="width:100%; max-width:290px; align-items:center;">
+            <input type="text" id="modalNewLabelInput" placeholder="Nouveau label..." style="height:36px; padding:0 0.7rem; font-size:0.84rem; margin:0;" />
+            <button type="button" class="btn-secondary" id="modalNewLabelBtn" style="height:36px; padding:0 0.85rem; font-size:0.82rem; margin:0;">+ Ajouter</button>
           </div>
         </div>
         <div class="chips-wrap">
