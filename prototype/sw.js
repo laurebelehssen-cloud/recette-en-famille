@@ -1,9 +1,9 @@
-const CACHE_NAME = 'recettes-famille-v5';
+const CACHE_NAME = 'recettes-famille-v6';
 const APP_SHELL = [
   '/',
   '/index.html',
-  '/styles.css?v=5',
-  '/app.js?v=5',
+  '/styles.css?v=6',
+  '/app.js?v=6',
   '/manifest.webmanifest',
   '/assets/icons/icon-192.png',
   '/assets/icons/icon-512.png'
@@ -37,13 +37,24 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     fetch(req)
       .then((resp) => {
+        if (resp && resp.status >= 500 && req.mode === 'navigate') {
+          return caches.match('/index.html', { ignoreSearch: true }).then((cached) => cached || resp);
+        }
         if (resp && (resp.status === 200 || resp.type === 'opaque')) {
           const clone = resp.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
         }
         return resp;
       })
-      .catch(() => caches.match(req, { ignoreSearch: true }))
+      .catch(() =>
+        caches.match(req, { ignoreSearch: true }).then((cached) => {
+          if (cached) return cached;
+          if (req.mode === 'navigate') {
+            return caches.match('/index.html', { ignoreSearch: true });
+          }
+          return undefined;
+        })
+      )
   );
 });
 

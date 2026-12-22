@@ -1,17 +1,120 @@
 import base64
+import hmac
 import html
 import io
+import ipaddress
 import json
 import mimetypes
 import os
 import re
+import socket
+import threading
 import time
 import urllib.error
 import urllib.request
-import xml.etree.ElementTree as ET
 import zipfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import unquote, urlparse
+
+try:
+    from defusedxml import ElementTree as ET
+except ImportError:
+    import xml.etree.ElementTree as ET
+
+STATIC_ALLOW = {"index.html", "app.js", "styles.css", "sw.js", "manifest.webmanifest"}
+MAX_BODY_BYTES = 10 * 1024 * 1024
+MAX_URL_BYTES = 2 * 1024 * 1024
+MAX_DOCX_XML_BYTES = 5 * 1024 * 1024
+MAX_PHOTO_BYTES = 6 * 1024 * 1024
+PIN_MAX_FAILS = 5
+PIN_WINDOW_SECS = 300
+_PIN_FAILS = {}
+_PIN_LOCK = threading.Lock()
+
+
+class _PayloadTooLargeError(Exception):
+    pass
+
+
+def _is_safe_public_url(url):
+    try:
+        parsed = urlparse(url)
+    except Exception:
+        return False
+    if parsed.scheme not in ("http", "https") or not parsed.hostname:
+        return False
+    host = parsed.hostname.strip().lower()
+    if host in ("localhost", "localhost.localdomain") or host.endswith(".local"):
+        return False
+    try:
+        infos = socket.getaddrinfo(host, parsed.port or (443 if parsed.scheme == "https" else 80), proto=socket.IPPROTO_TCP)
+    except socket.gaierror:
+        return False
+    if not infos:
+        return False
+    for info in infos:
+        ip_str = info[4][0]
+        try:
+            ip = ipaddress.ip_address(ip_str)
+        except ValueError:
+            return False
+        if not ip.is_global:
+            return False
+    return True
+
+
+class _SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if not _is_safe_public_url(newurl):
+            raise urllib.error.URLError("Redirection vers une adresse non autorisée")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def _validate_image_magic(raw_bytes):
+    if raw_bytes.startswith(b"\xff\xd8\xff"):
+        return ".jpg", "image/jpeg"
+    if raw_bytes.startswith(b"\x89PNG\r\n\x1a\n"):
+        return ".png", "image/png"
+    if len(raw_bytes) >= 12 and raw_bytes[:4] == b"RIFF" and raw_bytes[8:12] == b"WEBP":
+        return ".webp", "image/webp"
+    if raw_bytes.startswith((b"GIF87a", b"GIF89a")):
+        return ".gif", "image/gif"
+    return None
+
+
+def _is_within_dir(path, root):
+    try:
+        return os.path.commonpath([os.path.realpath(path), os.path.realpath(root)]) == os.path.realpath(root)
+    except ValueError:
+        return False
+
+
+def _client_ip(handler):
+    fwd = handler.headers.get("X-Forwarded-For", "").split(",")[0].strip()
+    if fwd:
+        return fwd[:64]
+    return handler.client_address[0] if handler.client_address else "unknown"
+
+
+def _pin_rate_limited(ip):
+    now = time.time()
+    with _PIN_LOCK:
+        attempts = [t for t in _PIN_FAILS.get(ip, []) if now - t < PIN_WINDOW_SECS]
+        _PIN_FAILS[ip] = attempts
+        return len(attempts) >= PIN_MAX_FAILS
+
+
+def _record_pin_failure(ip):
+    now = time.time()
+    with _PIN_LOCK:
+        attempts = [t for t in _PIN_FAILS.get(ip, []) if now - t < PIN_WINDOW_SECS]
+        attempts.append(now)
+        _PIN_FAILS[ip] = attempts
+
+
+def _clear_pin_failures(ip):
+    with _PIN_LOCK:
+        _PIN_FAILS.pop(ip, None)
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.environ.get("DATA_DIR", os.path.join(BASE_DIR, "data"))
@@ -298,9 +401,15 @@ def parse_plain_recipe(text, default_title="Nouvelle recette importée", source_
 
 
 def extract_recipe_from_url(url):
+    if not _is_safe_public_url(url):
+        raise ValueError("URL refusée : seules les adresses web publiques http(s) sont autorisées.")
+    opener = urllib.request.build_opener(_SafeRedirectHandler())
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"})
-    with urllib.request.urlopen(req, timeout=12) as resp:
-        raw = resp.read().decode("utf-8", errors="replace")
+    with opener.open(req, timeout=12) as resp:
+        raw_bytes = resp.read(MAX_URL_BYTES + 1)
+        if len(raw_bytes) > MAX_URL_BYTES:
+            raise ValueError("La page web est trop volumineuse (limite 2 Mo).")
+        raw = raw_bytes.decode("utf-8", errors="replace")
 
     scripts = re.findall(r'<script[^>]*type=["\']application/ld\+json["\'][^>]*>(.*?)</script>', raw, re.S | re.I)
     recipe_obj = None
@@ -373,7 +482,13 @@ def extract_text_from_uploaded_file(filename, raw_bytes):
     if ext == ".docx":
         ns = {"w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main"}
         with zipfile.ZipFile(io.BytesIO(raw_bytes)) as z:
-            root = ET.fromstring(z.read("word/document.xml"))
+            info = z.getinfo("word/document.xml")
+            if info.file_size > MAX_DOCX_XML_BYTES:
+                raise ValueError("Fichier Word trop volumineux.")
+            xml_bytes = z.read("word/document.xml")
+            if len(xml_bytes) > MAX_DOCX_XML_BYTES:
+                raise ValueError("Fichier Word trop volumineux.")
+            root = ET.fromstring(xml_bytes)
             paras = []
             for p in root.findall(".//w:p", ns):
                 t = "".join(x.text for x in p.findall(".//w:t", ns) if x.text).strip()
@@ -491,6 +606,29 @@ def send_web_push(to_profile_ids, title, body, recipe_id=""):
 
 
 class AppHandler(BaseHTTPRequestHandler):
+    server_version = ""
+    sys_version = ""
+
+    def end_headers(self):
+        self.send_header("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("Permissions-Policy", "camera=(self), microphone=(), geolocation=()")
+        self.send_header(
+            "Content-Security-Policy",
+            "default-src 'self'; "
+            "script-src 'self' https://cdnjs.cloudflare.com; "
+            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+            "font-src 'self' https://fonts.gstatic.com; "
+            "img-src 'self' data: blob: https:; "
+            "connect-src 'self' https:; "
+            "frame-ancestors 'none'; "
+            "base-uri 'self'; "
+            "object-src 'none'",
+        )
+        super().end_headers()
+
     def _send_json(self, code, payload):
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         self.send_response(code)
@@ -500,7 +638,13 @@ class AppHandler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def _read_json(self):
-        length = int(self.headers.get("Content-Length", "0"))
+        raw_len = self.headers.get("Content-Length", "0")
+        try:
+            length = int(raw_len)
+        except ValueError:
+            length = 0
+        if length < 0 or length > MAX_BODY_BYTES:
+            raise _PayloadTooLargeError("Requête trop volumineuse (limite 10 Mo).")
         raw = self.rfile.read(length) if length else b"{}"
         return json.loads(raw.decode("utf-8"))
 
@@ -509,7 +653,7 @@ class AppHandler(BaseHTTPRequestHandler):
         if not pin:
             return True
         provided = self.headers.get("X-Family-Pin", "").strip()
-        if provided == pin:
+        if hmac.compare_digest(provided, pin):
             return True
         self._send_json(401, {"error": "Code familial requis", "pinRequired": True})
         return False
@@ -521,8 +665,6 @@ class AppHandler(BaseHTTPRequestHandler):
         if path == "/api/auth/status":
             return self._send_json(200, {
                 "pinEnabled": bool(get_family_pin()),
-                "envLocked": bool(os.environ.get("FAMILY_PIN", "").strip()),
-                "storage": "supabase" if SUPABASE_ENABLED else "local",
             })
 
         if path == "/api/push/public-key":
@@ -544,17 +686,28 @@ class AppHandler(BaseHTTPRequestHandler):
             fname = rel[len("uploads/"):]
             safe_path = os.path.normpath(os.path.join(UPLOAD_DIR, fname))
             root_dir = os.path.normpath(UPLOAD_DIR)
-            if not safe_path.startswith(root_dir) or not os.path.isfile(safe_path):
+            if not _is_within_dir(safe_path, root_dir) or not os.path.isfile(safe_path):
                 fallback_dir = os.path.normpath(os.path.join(BASE_DIR, "uploads"))
                 fallback_path = os.path.normpath(os.path.join(fallback_dir, fname))
-                if fallback_path.startswith(fallback_dir) and os.path.isfile(fallback_path):
+                if _is_within_dir(fallback_path, fallback_dir) and os.path.isfile(fallback_path):
                     safe_path = fallback_path
                     root_dir = fallback_dir
-        else:
+                else:
+                    self.send_error(404, "Not found")
+                    return
+        elif rel.startswith("assets/"):
+            safe_path = os.path.normpath(os.path.join(BASE_DIR, rel))
+            root_dir = os.path.normpath(ASSETS_DIR)
+            if not _is_within_dir(safe_path, root_dir) or not os.path.isfile(safe_path):
+                self.send_error(404, "Not found")
+                return
+        elif rel in STATIC_ALLOW:
             safe_path = os.path.normpath(os.path.join(BASE_DIR, rel))
             root_dir = os.path.normpath(BASE_DIR)
-
-        if not safe_path.startswith(root_dir) or not os.path.isfile(safe_path):
+            if not _is_within_dir(safe_path, root_dir) or not os.path.isfile(safe_path):
+                self.send_error(404, "Not found")
+                return
+        else:
             self.send_error(404, "Not found")
             return
 
@@ -576,10 +729,16 @@ class AppHandler(BaseHTTPRequestHandler):
         parsed = urlparse(self.path)
         try:
             if parsed.path == "/api/auth/verify":
+                ip = _client_ip(self)
+                if _pin_rate_limited(ip):
+                    return self._send_json(429, {"error": "Trop de tentatives. Réessayez dans 5 minutes."})
                 body = self._read_json()
                 pin = get_family_pin()
-                if not pin or str(body.get("pin", "")).strip() == pin:
+                provided = str(body.get("pin", "")).strip()
+                if not pin or hmac.compare_digest(provided, pin):
+                    _clear_pin_failures(ip)
                     return self._send_json(200, {"ok": True})
+                _record_pin_failure(ip)
                 return self._send_json(401, {"error": "Code incorrect"})
 
             if parsed.path == "/api/auth/set-pin":
@@ -622,6 +781,8 @@ class AppHandler(BaseHTTPRequestHandler):
                 return self._send_json(200, {"ok": True})
 
             if parsed.path == "/api/reset":
+                if os.environ.get("FAMILY_PIN", "").strip():
+                    return self._send_json(403, {"error": "Réinitialisation désactivée sur ce serveur."})
                 with open(SEED_PATH, "r", encoding="utf-8") as f:
                     seed = json.load(f)
                 save_state(seed)
@@ -632,16 +793,16 @@ class AppHandler(BaseHTTPRequestHandler):
                 data_url = body.get("dataUrl", "")
                 filename = body.get("filename", "photo.jpg")
                 if "," not in data_url:
-                    return self._send_json(400, {"error": "Invalid image data"})
-                header, b64 = data_url.split(",", 1)
-                if "png" in header:
-                    ext, ctype = ".png", "image/png"
-                elif "webp" in header:
-                    ext, ctype = ".webp", "image/webp"
-                else:
-                    ext, ctype = ".jpg", "image/jpeg"
-                safe_name = f"photo_{int(time.time() * 1000)}_{re.sub(r'[^a-zA-Z0-9_-]', '', os.path.splitext(filename)[0])[:24]}{ext}"
+                    return self._send_json(400, {"error": "Image invalide"})
+                _, b64 = data_url.split(",", 1)
                 raw_bytes = base64.b64decode(b64)
+                if len(raw_bytes) > MAX_PHOTO_BYTES:
+                    return self._send_json(413, {"error": "Photo trop volumineuse (limite 6 Mo)."})
+                magic = _validate_image_magic(raw_bytes)
+                if not magic:
+                    return self._send_json(400, {"error": "Format d'image non supporté (JPEG, PNG, WebP ou GIF requis)."})
+                ext, ctype = magic
+                safe_name = f"photo_{int(time.time() * 1000)}_{re.sub(r'[^a-zA-Z0-9_-]', '', os.path.splitext(filename)[0])[:24]}{ext}"
                 if SUPABASE_ENABLED:
                     public_url = sb_upload_photo(safe_name, raw_bytes, ctype)
                     return self._send_json(200, {"url": public_url})
@@ -668,6 +829,8 @@ class AppHandler(BaseHTTPRequestHandler):
                 return self._send_json(200, {"recipe": recipe, "rawText": text[:1200]})
 
             self.send_error(404, "Endpoint unknown")
+        except _PayloadTooLargeError as exc:
+            self._send_json(413, {"error": str(exc)})
         except Exception as exc:
             self._send_json(500, {"error": str(exc)})
 

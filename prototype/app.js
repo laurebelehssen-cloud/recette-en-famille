@@ -116,6 +116,55 @@ function getStoredPin() {
 
 const OFFLINE_STATE_KEY = 'recettesOfflineState';
 const OFFLINE_AT_KEY = 'recettesOfflineAt';
+const APP_CACHE_NAME = 'recettes-famille-v6';
+let _offlineRetryTimer = null;
+let _offlineProbing = false;
+
+function hideAppSplash() {
+  const splash = $('#appSplash');
+  if (!splash || splash.dataset.dismissed === '1') return;
+  splash.dataset.dismissed = '1';
+  splash.classList.add('is-hidden');
+  setTimeout(() => {
+    if (splash && splash.parentNode) splash.remove();
+  }, 400);
+}
+
+async function fetchWithTimeout(url, options = {}, timeoutMs = 6000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function stopOfflineAutoRetry() {
+  if (_offlineRetryTimer) {
+    clearInterval(_offlineRetryTimer);
+    _offlineRetryTimer = null;
+  }
+}
+
+function startOfflineAutoRetry() {
+  if (_offlineRetryTimer) return;
+  _offlineRetryTimer = setInterval(async () => {
+    if (!navigator.onLine || _offlineProbing) return;
+    _offlineProbing = true;
+    try {
+      const probe = await fetchWithTimeout('/api/auth/status', { cache: 'no-store' }, 4000);
+      if (probe.ok) {
+        stopOfflineAutoRetry();
+        await fetchState(true);
+      }
+    } catch (_) {
+      // Toujours indisponible : on reste en mode hors ligne sans gêner l'utilisateur.
+    } finally {
+      _offlineProbing = false;
+    }
+  }, 15000);
+}
 
 function saveOfflineCache(data) {
   try {
@@ -133,12 +182,14 @@ function loadOfflineCache() {
   }
 }
 
-function setOfflineBanner(isOffline) {
+function setOfflineBanner(isOffline, serverDown = false) {
   let banner = $('#offlineBanner');
   if (!isOffline) {
+    stopOfflineAutoRetry();
     if (banner) banner.remove();
     return;
   }
+  startOfflineAutoRetry();
   const iso = localStorage.getItem(OFFLINE_AT_KEY);
   const when = iso
     ? new Date(iso).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
@@ -150,18 +201,22 @@ function setOfflineBanner(isOffline) {
     const header = document.querySelector('.topbar');
     if (header && header.parentNode) header.parentNode.insertBefore(banner, header.nextSibling);
   }
-  banner.innerHTML = `<span>📡 Mode hors ligne — dernière version enregistrée le ${esc(when)}</span><button type="button" id="offlineRetryBtn" class="btn-secondary" style="padding:0.2rem 0.65rem;font-size:0.78rem;">Réessayer</button>`;
+  const msg = serverDown
+    ? `🛠️ Serveur momentanément indisponible — mode hors ligne (reconnexion auto… • sauvegarde du ${esc(when)})`
+    : `📡 Mode hors ligne — dernière version enregistrée le ${esc(when)}`;
+  banner.innerHTML = `<span>${msg}</span><button type="button" id="offlineRetryBtn" class="btn-secondary" style="padding:0.2rem 0.65rem;font-size:0.78rem;">Réessayer</button>`;
   const retryBtn = $('#offlineRetryBtn');
   if (retryBtn) retryBtn.onclick = () => fetchState(true);
 }
 
-async function apiFetch(url, options = {}) {
+async function apiFetch(url, options = {}, timeoutMs = 8000) {
   const headers = { ...(options.headers || {}) };
   const pin = getStoredPin();
   if (pin) headers['X-Family-Pin'] = pin;
-  const res = await fetch(url, { ...options, headers });
+  const res = await fetchWithTimeout(url, { ...options, headers }, timeoutMs);
   if (res.status === 401) {
     $('#pinLockModal').classList.remove('hidden');
+    hideAppSplash();
     const err = new Error('Code familial requis');
     err.isAuth = true;
     throw err;
@@ -169,32 +224,40 @@ async function apiFetch(url, options = {}) {
   return res;
 }
 
+function applyOfflineFallback(serverDown = false) {
+  const cached = loadOfflineCache();
+  if (cached && Array.isArray(cached.recipes)) {
+    state = cached;
+    setOfflineBanner(true, serverDown);
+    renderAll();
+  } else {
+    setOfflineBanner(true, serverDown);
+  }
+  hideAppSplash();
+}
+
 async function fetchState(notifyOnSync = false) {
   if (!navigator.onLine) {
-    const cached = loadOfflineCache();
-    if (cached && Array.isArray(cached.recipes)) {
-      state = cached;
-      setOfflineBanner(true);
-      renderAll();
-    } else {
-      setOfflineBanner(true);
-    }
+    applyOfflineFallback(false);
     return;
   }
   try {
-    const authRes = await fetch('/api/auth/status', { cache: 'no-store' });
+    const authRes = await fetchWithTimeout('/api/auth/status', { cache: 'no-store' }, 5000);
     if (!authRes.ok) throw new Error('Serveur inaccessible');
     const auth = await authRes.json();
     if (auth.pinEnabled && !getStoredPin()) {
+      stopOfflineAutoRetry();
       $('#pinLockModal').classList.remove('hidden');
+      hideAppSplash();
       return;
     }
-    const res = await apiFetch('/api/state', { cache: 'no-store' });
+    const res = await apiFetch('/api/state', { cache: 'no-store' }, 7000);
     if (!res.ok) throw new Error('Erreur de chargement');
     state = await res.json();
     saveOfflineCache(state);
     setOfflineBanner(false);
     renderAll();
+    hideAppSplash();
 
     if (notifyOnSync) {
       showToast('✅ Connexion retrouvée — recettes synchronisées !');
@@ -206,14 +269,7 @@ async function fetchState(notifyOnSync = false) {
     }
   } catch (err) {
     if (err && err.isAuth) return;
-    const cached = loadOfflineCache();
-    if (cached && Array.isArray(cached.recipes)) {
-      state = cached;
-      setOfflineBanner(true);
-      renderAll();
-    } else {
-      setOfflineBanner(true);
-    }
+    applyOfflineFallback(navigator.onLine);
   }
 }
 
@@ -226,7 +282,7 @@ async function saveAllForOffline() {
   let cachedPhotos = 0;
   if ('caches' in window) {
     try {
-      const cache = await caches.open('recettes-famille-v3');
+      const cache = await caches.open(APP_CACHE_NAME);
       const urls = new Set();
       for (const r of state.recipes) {
         if (r.photo) urls.add(r.photo);
@@ -251,7 +307,7 @@ async function saveAllForOffline() {
 }
 
 window.addEventListener('offline', () => {
-  setOfflineBanner(true);
+  setOfflineBanner(true, false);
 });
 
 async function persistState() {
@@ -265,7 +321,7 @@ async function persistState() {
     setOfflineBanner(false);
   } catch (err) {
     if (err && err.isAuth) throw err;
-    setOfflineBanner(true);
+    setOfflineBanner(true, navigator.onLine);
     showToast('📡 Hors ligne : modification gardée localement, mais pas encore envoyée au serveur.');
   }
 }
